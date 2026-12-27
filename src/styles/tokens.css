@@ -1,0 +1,104 @@
+@layer reset, tokens, base, components, utilities, print;
+
+@layer tokens {
+  :root {
+    color-scheme: dark light;
+
+    /* Typography */
+    --font-display: 'Bebas Neue', 'Impact', 'Arial Narrow', sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+    /* Spacing & Radii Scale */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-pill: 999px;
+
+    /* Cinema Palace Palette — Dark Screening Room (Default) */
+    --bg-stage: #0b0b0f;
+    --bg-surface: #15131b;
+    --bg-elevated: #211d29;
+    --bg-input: #110f16;
+    --border-subtle: rgba(230, 185, 73, 0.2);
+    --border-strong: rgba(230, 185, 73, 0.52);
+
+    --text-primary: #f6f0e2;
+    --text-secondary: #cbc2b2;
+    --text-muted: #988f80;
+    --text-on-accent: #141016;
+
+    --accent-crimson: #c91f37;
+    --accent-crimson-hover: #df2943;
+    --accent-gold: #e6b949;
+    --accent-gold-hover: #f2c95f;
+    --accent-gold-soft: rgba(230, 185, 73, 0.14);
+    --accent-emerald: #2ea86a;
+    --accent-emerald-soft: rgba(46, 168, 106, 0.16);
+    --accent-danger: #e2434b;
+    --accent-danger-soft: rgba(226, 67, 75, 0.16);
+
+    /* 5 Oscar Statuette Categories (Synced with Physical Board) */
+    --cat-performance: #e04f5f;
+    --cat-censored: #e69a28;
+    --cat-visual: #2e9cca;
+    --cat-dossier: #3bb273;
+    --cat-cast: #e6b949;
+
+    /* Shadows */
+    --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.42);
+    --shadow-gold: 0 0 0 1px rgba(230, 185, 73, 0.32), 0 12px 32px rgba(0, 0, 0, 0.5);
+
+    /* Layout Scale */
+    --base-font-size: 16px;
+    --container-max: 1180px;
+  }
+
+  /* Light Theme — Daytime Cinema Matinée */
+  [data-theme='light'] {
+    color-scheme: light;
+    --bg-stage: #f6efe2;
+    --bg-surface: #fffdf8;
+    --bg-elevated: #f1e6d2;
+    --bg-input: #ffffff;
+    --border-subtle: rgba(128, 92, 22, 0.22);
+    --border-strong: rgba(154, 24, 43, 0.45);
+
+    --text-primary: #1a161b;
+    --text-secondary: #433b42;
+    --text-muted: #6c6368;
+    --text-on-accent: #fffdf8;
+
+    --accent-crimson: #a8172d;
+    --accent-crimson-hover: #c51c36;
+    --accent-gold: #a57712;
+    --accent-gold-hover: #89610b;
+    --accent-gold-soft: rgba(165, 119, 18, 0.13);
+    --accent-emerald: #1f804e;
+    --accent-emerald-soft: rgba(31, 128, 78, 0.13);
+    --accent-danger: #c62828;
+    --accent-danger-soft: rgba(198, 40, 40, 0.12);
+
+    --cat-performance: #c22e42;
+    --cat-censored: #bd7409;
+    --cat-visual: #18779e;
+    --cat-dossier: #228450;
+    --cat-cast: #a57712;
+
+    --shadow-card: 0 8px 24px rgba(34, 22, 12, 0.09);
+    --shadow-gold: 0 0 0 1px rgba(165, 119, 18, 0.28), 0 10px 26px rgba(34, 22, 12, 0.11);
+  }
+
+  /* TV Display Mode — Couch-distance Legibility (3m+) */
+  [data-display='tv'] {
+    --base-font-size: 20px;
+    --container-max: 1460px;
+  }
+}

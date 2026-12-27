@@ -1,0 +1,929 @@
+@layer reset {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-size: var(--base-font-size);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    margin: 0;
+    min-block-size: 100dvb;
+    font-family: var(--font-body);
+    background-color: var(--bg-stage);
+    color: var(--text-primary);
+    line-height: 1.5;
+    background-image:
+      radial-gradient(circle at 12% 0%, rgba(201, 31, 55, 0.14), transparent 42%),
+      radial-gradient(circle at 88% 8%, rgba(230, 185, 73, 0.1), transparent 38%);
+    background-attachment: fixed;
+  }
+
+  img, svg, canvas {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@layer base {
+  h1, h2, h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    letter-spacing: 0.04em;
+    line-height: 1.08;
+    font-weight: 400;
+  }
+
+  h1 {
+    font-size: clamp(2.1rem, 4.5vw, 3.3rem);
+  }
+
+  h2 {
+    font-size: clamp(1.55rem, 3vw, 2.25rem);
+  }
+
+  h3 {
+    font-size: clamp(1.2rem, 2.1vw, 1.55rem);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent-gold);
+    outline-offset: 2px;
+  }
+
+  /* View Transitions respecting reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+}
+
+@layer components {
+  .app-shell {
+    min-block-size: 100dvb;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header Cinema Marquee */
+  .cinema-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-block-end: 2px solid var(--border-subtle);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .cinema-header-inner {
+    max-inline-size: var(--container-max);
+    margin-inline: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-align: start;
+  }
+
+  .brand-clapper {
+    inline-size: 42px;
+    block-size: 42px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.6vw, 2rem);
+    letter-spacing: 0.05em;
+    color: var(--accent-gold);
+    line-height: 1;
+  }
+
+  .brand-subtitle {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* Main Stage */
+  .main-stage {
+    flex: 1;
+    inline-size: 100%;
+    max-inline-size: var(--container-max);
+    margin-inline: auto;
+    padding: var(--space-5) var(--space-4) var(--space-6);
+    container-type: inline-size;
+    container-name: stage;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: 0.62rem 1.1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    text-decoration: none;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: var(--accent-gold);
+    background: color-mix(in srgb, var(--bg-elevated) 84%, var(--accent-gold) 16%);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--accent-crimson);
+    border-color: var(--accent-crimson);
+    color: #fffdf8;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-crimson-hover);
+    border-color: var(--accent-gold);
+  }
+
+  .btn-gold {
+    background: var(--accent-gold);
+    border-color: var(--accent-gold);
+    color: #141016;
+  }
+
+  .btn-gold:hover:not(:disabled) {
+    background: var(--accent-gold-hover);
+    border-color: var(--accent-gold-hover);
+  }
+
+  .btn-success {
+    background: var(--accent-emerald);
+    border-color: var(--accent-emerald);
+    color: #fffdf8;
+  }
+
+  .btn-success:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent-emerald) 88%, #ffffff 12%);
+    border-color: var(--accent-gold);
+  }
+
+  .btn-danger {
+    background: var(--accent-danger-soft);
+    border-color: var(--accent-danger);
+    color: var(--accent-danger);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: var(--accent-danger);
+    color: #fffdf8;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--accent-gold-soft);
+    border-color: var(--border-subtle);
+  }
+
+  .btn-lg {
+    padding: 0.9rem 1.65rem;
+    font-size: 1.08rem;
+    border-radius: var(--radius-lg);
+  }
+
+  .btn-xl {
+    padding: 1.1rem 2rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.6vw, 1.95rem);
+    letter-spacing: 0.08em;
+    border-radius: var(--radius-lg);
+  }
+
+  .btn-icon {
+    padding: 0.55rem;
+    min-inline-size: 40px;
+    min-block-size: 40px;
+  }
+
+  /* Cinema Cards & Ticket Perforation */
+  .cinema-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    box-shadow: var(--shadow-card);
+  }
+
+  .cinema-card-gold {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-gold);
+  }
+
+  .clapper-bar {
+    block-size: 18px;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      #141118 0px,
+      #141118 16px,
+      #f6f0e2 16px,
+      #f6f0e2 30px
+    );
+    border-block-end: 2px solid var(--accent-gold);
+  }
+
+  .film-strip-border {
+    border-inline: 10px dashed color-mix(in srgb, var(--accent-gold) 35%, transparent);
+    padding-inline: var(--space-4);
+  }
+
+  /* Pill Badges & Radio/Checkbox Selectors using :has() */
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .toggle-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .toggle-pill input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .toggle-pill:has(:checked) {
+    background: var(--accent-gold-soft);
+    border-color: var(--accent-gold);
+    color: var(--text-primary);
+  }
+
+  .toggle-pill:has(:focus-visible) {
+    outline: 3px solid var(--accent-gold);
+    outline-offset: 2px;
+  }
+
+  .mode-card-option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    border: 2px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    cursor: pointer;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .mode-card-option input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .mode-card-option:has(:checked) {
+    border-color: var(--accent-gold);
+    background: var(--accent-gold-soft);
+  }
+
+  .mode-card-option:has(:focus-visible) {
+    outline: 3px solid var(--accent-gold);
+    outline-offset: 2px;
+  }
+
+  /* Inputs */
+  .text-input, .select-input {
+    inline-size: 100%;
+    padding: 0.68rem 0.9rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+  }
+
+  .text-input:focus, .select-input:focus {
+    outline: none;
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 0 3px var(--accent-gold-soft);
+  }
+
+  /* Scoreboard Ribbon */
+  .scoreboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: var(--space-3);
+    margin-block-end: var(--space-5);
+  }
+
+  .team-score-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .team-score-card.is-active {
+    border: 2px solid var(--accent-gold);
+    background: color-mix(in srgb, var(--bg-surface) 88%, var(--accent-gold) 12%);
+    box-shadow: var(--shadow-gold);
+  }
+
+  .oscar-slots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .oscar-dot {
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    opacity: 0.42;
+  }
+
+  .oscar-dot.is-won {
+    opacity: 1;
+    border-color: var(--accent-gold);
+    background: var(--accent-gold-soft);
+  }
+
+  /* Category Badge */
+  .cat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.35rem 0.85rem;
+    border-radius: var(--radius-pill);
+    font-weight: 800;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #fffdf8;
+  }
+
+  .cat-performance { background: var(--cat-performance); }
+  .cat-censored { background: var(--cat-censored); color: #16110a; }
+  .cat-visual { background: var(--cat-visual); }
+  .cat-dossier { background: var(--cat-dossier); }
+  .cat-cast { background: var(--cat-cast); color: #16110a; }
+
+  /* Native HTML5 Dialog — Baseline 1.0 Strict (never override display on closed dialog) */
+  dialog.cinema-dialog {
+    padding: 0;
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    inline-size: min(94vw, 720px);
+    max-block-size: 90dvb;
+    overflow: hidden;
+  }
+
+  dialog.cinema-dialog.dialog-wide {
+    inline-size: min(96vw, 1120px);
+  }
+
+  dialog.cinema-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  dialog.cinema-dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog.cinema-dialog::backdrop {
+    background: rgba(6, 5, 9, 0.78);
+    backdrop-filter: blur(5px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-block-end: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+  }
+
+  .dialog-body {
+    padding: var(--space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* Challenge Stage Container */
+  .challenge-stage {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  @container stage (inline-size > 820px) {
+    .setup-two-col {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: var(--space-5);
+      align-items: start;
+    }
+
+    .challenge-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: var(--space-5);
+      align-items: start;
+    }
+  }
+
+  /* 35mm Countdown Ring */
+  .reel-timer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 136px;
+    block-size: 136px;
+    border-radius: 50%;
+    border: 6px solid var(--accent-gold);
+    background: var(--bg-input);
+    font-family: var(--font-display);
+    font-size: 3.1rem;
+    letter-spacing: 0.04em;
+    color: var(--accent-gold);
+    position: relative;
+  }
+
+  .reel-timer.is-urgent {
+    border-color: var(--accent-danger);
+    color: var(--accent-danger);
+  }
+
+  /* Taboo Words List */
+  .taboo-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .taboo-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--accent-danger-soft);
+    border: 1px solid color-mix(in srgb, var(--accent-danger) 55%, transparent);
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  /* Framed / Poster Visuals */
+  .projection-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    inline-size: 100%;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #060609;
+    border: 2px solid var(--border-strong);
+    display: grid;
+    place-items: center;
+  }
+
+  .projection-frame img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .poster-stage {
+    position: relative;
+    inline-size: min(100%, 340px);
+    aspect-ratio: 2 / 3;
+    margin-inline: auto;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 2px solid var(--border-strong);
+    background: #08080c;
+  }
+
+  .poster-stage img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: filter 0.35s ease;
+  }
+
+  .poster-title-mask {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 26%;
+    background: linear-gradient(to top, rgba(8, 8, 12, 0.96) 55%, transparent);
+    pointer-events: none;
+  }
+
+  /* Screendle Envelopes & Actorle Filmography */
+  .envelope-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .envelope-card.is-locked {
+    opacity: 0.58;
+    border-style: dashed;
+  }
+
+  .censored-block {
+    display: inline-block;
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--text-primary) 18%, transparent);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.08em;
+  }
+
+  /* Autocomplete Dropdown */
+  .autocomplete-wrap {
+    position: relative;
+  }
+
+  .autocomplete-list {
+    position: absolute;
+    inset-block-start: calc(100% + 4px);
+    inset-inline: 0;
+    z-index: 30;
+    list-style: none;
+    margin: 0;
+    padding: var(--space-1);
+    background: var(--bg-surface);
+    border: 1px solid var(--accent-gold);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    max-block-size: 260px;
+    overflow-y: auto;
+  }
+
+  .autocomplete-item {
+    inline-size: 100%;
+    text-align: start;
+    background: transparent;
+    border: 0;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .autocomplete-item:hover,
+  .autocomplete-item.is-highlighted {
+    background: var(--accent-gold-soft);
+  }
+
+  /* Press-and-Hold Secret Card */
+  .hold-secret-btn {
+    inline-size: 100%;
+    min-block-size: 130px;
+    border-radius: var(--radius-lg);
+    border: 2px dashed var(--accent-gold);
+    background: var(--accent-gold-soft);
+    color: var(--text-primary);
+    font-weight: 800;
+    font-size: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    cursor: pointer;
+    user-select: none;
+    touch-action: none;
+  }
+
+  /* Mobile Standalone QR Secret View */
+  .mobile-secret-shell {
+    min-block-size: 100dvb;
+    padding: var(--space-4);
+    max-inline-size: 540px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* Contextual In-Game Help (<details> native) */
+  .challenge-help-details {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.55rem 0.9rem;
+    font-size: 0.88rem;
+  }
+
+  .challenge-help-details summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--accent-gold);
+    user-select: none;
+  }
+
+  .challenge-help-details ul {
+    margin: 0.55rem 0 0.2rem;
+    padding-inline-start: 1.2rem;
+    display: grid;
+    gap: 0.35rem;
+    color: var(--text-secondary);
+  }
+
+  /* Native Popover API helper card (never override closed display) */
+  .cinema-popover:where(:popover-open, .\:popover-open) {
+    max-inline-size: min(90vw, 340px);
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    border: 2px solid var(--accent-gold);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-gold);
+    text-align: start;
+  }
+
+  /* Poster Blur 5-Step Sharpness Meter */
+  .blur-meter {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  .blur-meter-step {
+    padding: 0.35rem 0.25rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .blur-meter-step.is-current {
+    border-color: var(--accent-gold);
+    background: var(--accent-gold-soft);
+    color: var(--accent-gold);
+  }
+
+  .blur-meter-step.is-passed {
+    opacity: 0.4;
+    text-decoration: line-through;
+  }
+
+  .blur-countdown-track {
+    block-size: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-elevated);
+    overflow: hidden;
+  }
+
+  .blur-countdown-fill {
+    block-size: 100%;
+    background: linear-gradient(90deg, var(--accent-gold), var(--accent-crimson));
+    transition: inline-size 0.9s linear;
+  }
+
+  /* 4-Option Zero-Keyboard TV Answer Pad */
+  .tv-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-3);
+  }
+
+  .tv-choice-btn {
+    justify-content: flex-start;
+    text-align: start;
+    padding: 0.85rem 1rem;
+    min-block-size: 58px;
+    background: var(--bg-elevated);
+    border: 2px solid var(--border-subtle);
+  }
+
+  .tv-choice-btn.is-eliminated {
+    opacity: 0.35;
+    text-decoration: line-through;
+  }
+
+  .tv-choice-letter {
+    inline-size: 32px;
+    block-size: 32px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    background: var(--accent-gold);
+    color: #141016;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tv-choice-text {
+    line-height: 1.25;
+  }
+
+  /* 10-Foot Smart TV Remote Spotlight Focus & Overscan Safe Padding */
+  [data-display='tv'] .cinema-header,
+  [data-display='tv'] .main-stage {
+    padding-inline: max(3vw, 1.75rem);
+  }
+
+  [data-display='tv'] .btn {
+    min-block-size: 50px;
+  }
+
+  [data-display='tv'] :focus-visible,
+  [data-display='tv'] .toggle-pill:has(:focus-visible),
+  [data-display='tv'] .mode-card-option:has(:focus-visible) {
+    outline: 4px solid #fffdf8;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 8px var(--accent-gold), 0 12px 28px rgba(0, 0, 0, 0.72);
+    position: relative;
+    z-index: 6;
+  }
+
+  [data-display='tv'] .tv-remote-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--accent-gold-soft);
+    border: 1px solid var(--border-strong);
+    color: var(--accent-gold);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  /* Footer (David Cordones 2026 AGPL v3 + CC BY-SA 4.0) */
+  .app-footer {
+    margin-block-start: auto;
+    padding: var(--space-5) var(--space-4);
+    background: color-mix(in srgb, var(--bg-surface) 92%, var(--bg-stage) 8%);
+    border-block-start: 1px solid var(--border-subtle);
+    text-align: center;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .app-footer .footer-content {
+    max-inline-size: 800px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .app-footer .footer-badge img {
+    block-size: 31px;
+    inline-size: auto;
+  }
+
+  .app-footer .footer-line1 {
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .app-footer .footer-line2 a {
+    color: var(--accent-gold);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .app-footer .footer-line2 a:hover {
+    text-decoration: underline;
+  }
+}
+
+@layer utilities {
+  .stack-sm { display: flex; flex-direction: column; gap: var(--space-2); }
+  .stack-md { display: flex; flex-direction: column; gap: var(--space-4); }
+  .stack-lg { display: flex; flex-direction: column; gap: var(--space-5); }
+  .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+  .text-muted { color: var(--text-muted); }
+  .text-secondary { color: var(--text-secondary); }
+  .text-gold { color: var(--accent-gold); }
+  .text-center { text-align: center; }
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

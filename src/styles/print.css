@@ -1,0 +1,233 @@
+/* A4 Print Studio Stylesheet — Cards & Physical Board */
+.print-preview-area {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.print-sheet {
+  background: #ffffff;
+  color: #16141a;
+  border: 1px solid #d5cfc2;
+  border-radius: 8px;
+  padding: 12mm 10mm;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.print-sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-block-end: 1.5px solid #c91f37;
+  padding-block-end: 4mm;
+  margin-block-end: 6mm;
+  font-size: 9pt;
+  color: #4a454f;
+}
+
+.print-sheet-header strong {
+  font-family: var(--font-display);
+  font-size: 15pt;
+  color: #16141a;
+  letter-spacing: 0.06em;
+}
+
+.print-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5mm;
+}
+
+.print-card {
+  border: 1.2pt dashed #8c8274;
+  border-radius: 6px;
+  padding: 4.5mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.5mm;
+  min-block-size: 59mm;
+  background: #fffdf9;
+  break-inside: avoid;
+}
+
+.print-card-director {
+  border-color: #a8172d;
+  border-style: solid;
+  border-width: 1.5pt;
+  background: linear-gradient(180deg, #fffdf8 0%, #faf3e4 100%);
+}
+
+.print-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 3mm;
+  border-block-end: 1pt solid #e3dac8;
+  padding-block-end: 2mm;
+}
+
+.print-card-title {
+  font-family: var(--font-display);
+  font-size: 14pt;
+  line-height: 1.05;
+  color: #16141a;
+}
+
+.print-card-sub {
+  font-size: 7.5pt;
+  color: #5c5460;
+}
+
+.print-card-tag {
+  font-size: 7pt;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 1mm 2.2mm;
+  border-radius: 999px;
+  background: #16141a;
+  color: #f5d276;
+  white-space: nowrap;
+}
+
+.print-taboo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.2mm;
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: #a8172d;
+}
+
+.print-card-body-split {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3mm;
+  align-items: center;
+}
+
+.print-qr-box {
+  inline-size: 21mm;
+  block-size: 21mm;
+  border: 1pt solid #d8d0c0;
+  padding: 1mm;
+  background: #ffffff;
+}
+
+.print-qr-box img {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.print-card-foot {
+  font-size: 7.5pt;
+  color: #46404a;
+  border-block-start: 0.75pt dotted #cfc6b5;
+  padding-block-start: 1.5mm;
+}
+
+/* Printable Physical Board (2 joinable A4 sheets) */
+.print-board-track {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3.5mm;
+}
+
+.print-board-cell {
+  border: 1.5pt solid #16141a;
+  border-radius: 8px;
+  padding: 3mm;
+  min-block-size: 31mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #fffdf9;
+  break-inside: avoid;
+}
+
+.print-board-cell-num {
+  font-family: var(--font-display);
+  font-size: 13pt;
+  color: #16141a;
+}
+
+.print-board-cell-cat {
+  font-size: 8pt;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 1mm 2mm;
+  border-radius: 4px;
+  text-align: center;
+  color: #ffffff;
+}
+
+.print-tokens-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4mm;
+  margin-block-start: 5mm;
+}
+
+.print-token-box {
+  border: 1.2pt dashed #6c6368;
+  border-radius: 8px;
+  padding: 3mm;
+  text-align: center;
+  font-size: 8pt;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #16141a !important;
+  }
+
+  .no-print,
+  .cinema-header,
+  .main-stage,
+  .app-footer,
+  .dialog-header,
+  .print-controls-bar {
+    display: none !important;
+  }
+
+  dialog.cinema-dialog.print-studio-dialog {
+    position: static !important;
+    inline-size: 100% !important;
+    max-inline-size: none !important;
+    max-block-size: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  dialog.cinema-dialog.print-studio-dialog::backdrop {
+    display: none !important;
+  }
+
+  dialog.cinema-dialog.print-studio-dialog .dialog-body {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .print-sheet {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    break-after: page;
+  }
+
+  .print-sheet:last-child {
+    break-after: auto;
+  }
+}

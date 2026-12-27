@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.*
+!.env.example
+_privada/
+.DS_Store
+Thumbs.db
+
+# Allow source files whose names match global *token*/*secret* patterns
+!src/styles/tokens.css
+!src/utils/secretQrCodec.ts
+!src/components/SecretCardReveal.tsx
+!src/components/SecretMobileCardView.tsx
+!src/__tests__/secretQrCodec.test.ts

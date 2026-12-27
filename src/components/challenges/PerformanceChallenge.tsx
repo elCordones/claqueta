@@ -1,0 +1,144 @@
+import { useEffect, useState } from 'react';
+import { Check, Pause, Play, Plus, X } from 'lucide-react';
+import { ActiveTurn, Language, Team, TurnOutcome } from '../../types/game';
+import { TRANSLATIONS } from '../../i18n/translations';
+import { ReelSwapButton } from '../ReelSwapButton';
+import { ChallengeHelpStrip } from '../ChallengeHelpStrip';
+import { sfx } from '../../utils/soundEffects';
+
+interface PerformanceChallengeProps {
+  turn: ActiveTurn;
+  team: Team;
+  lang: Language;
+  durationSec: number;
+  onSwapReel: () => void;
+  onWin: (outcome: TurnOutcome) => void;
+  onFail: () => void;
+}
+
+export function PerformanceChallenge({
+  turn,
+  team,
+  lang,
+  durationSec,
+  onSwapReel,
+  onWin,
+  onFail,
+}: PerformanceChallengeProps) {
+  const t = TRANSLATIONS[lang];
+  const effectiveDuration = turn.pointsMultiplier === 2 ? Math.max(25, Math.round(durationSec / 2)) : durationSec;
+  const [secondsLeft, setSecondsLeft] = useState(effectiveDuration);
+  const [running, setRunning] = useState(true);
+
+  useEffect(() => {
+    setSecondsLeft(effectiveDuration);
+    setRunning(true);
+  }, [turn.movie.id, effectiveDuration]);
+
+  useEffect(() => {
+    if (!running) return;
+    if (secondsLeft <= 0) {
+      sfx.playTimeUp();
+      setRunning(false);
+      return;
+    }
+    const id = window.setTimeout(() => {
+      if (secondsLeft <= 11 && secondsLeft > 1) {
+        sfx.playCountdownTick(secondsLeft <= 6);
+      }
+      setSecondsLeft((s) => s - 1);
+    }, 1000);
+    return () => window.clearTimeout(id);
+  }, [running, secondsLeft]);
+
+  const pointsValue = secondsLeft >= Math.round(effectiveDuration * 0.5) ? 4 : 3;
+
+  return (
+    <section
+      className="cinema-card stack-lg text-center"
+      style={{ maxInlineSize: '760px', marginInline: 'auto' }}
+    >
+      <div className="row-between">
+        <span className="cat-badge cat-performance">🎭 {t.submodes[turn.submode].name}</span>
+        <span className="text-gold" style={{ fontWeight: 800 }}>
+          {t.challengePointsAvailable}: {pointsValue * turn.pointsMultiplier} pts
+          {turn.pointsMultiplier === 2 ? ' (x2!)' : ''}
+        </span>
+      </div>
+
+      <p className="text-secondary">{t.submodes[turn.submode].instruction}</p>
+
+      <div style={{ textAlign: 'start' }}>
+        <ChallengeHelpStrip submode={turn.submode} lang={lang} />
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-4)' }}>
+        <div
+          className={`reel-timer ${secondsLeft <= 10 ? 'is-urgent' : ''}`}
+          aria-live="off"
+          aria-label={`${secondsLeft} segons`}
+        >
+          {secondsLeft}
+        </div>
+
+        <div className="row-wrap" style={{ justifyContent: 'center' }}>
+          <button type="button" className="btn" onClick={() => setRunning((r) => !r)}>
+            {running ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+            {running ? (lang === 'ca' ? 'Pausa' : 'Pausa') : lang === 'ca' ? 'Reprendre' : 'Reanudar'}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setSecondsLeft((s) => s + 15)}
+          >
+            <Plus size={16} aria-hidden="true" />
+            15s
+          </button>
+          <ReelSwapButton left={team.reelSwapsLeft} lang={lang} onSwap={onSwapReel} />
+        </div>
+      </div>
+
+      <div
+        className="row-wrap"
+        style={{
+          justifyContent: 'center',
+          paddingBlockStart: 'var(--space-4)',
+          borderBlockStart: '1px solid var(--border-subtle)',
+        }}
+      >
+        <button
+          type="button"
+          className="btn btn-success btn-xl"
+          data-tv-autofocus="true"
+          onClick={() => {
+            sfx.playSuccessFanfare();
+            onWin({
+              won: true,
+              winnerTeamId: team.id,
+              pointsAwarded: pointsValue,
+              awardedOscar: turn.category,
+              wasRebound: false,
+              wasFinaleWin: turn.isGrandFinale,
+              reason: 'guessed',
+            });
+          }}
+        >
+          <Check size={24} aria-hidden="true" />
+          {t.challengeWinBtn}
+        </button>
+
+        <button
+          type="button"
+          className="btn btn-danger btn-lg"
+          onClick={() => {
+            sfx.playTimeUp();
+            onFail();
+          }}
+        >
+          <X size={20} aria-hidden="true" />
+          {t.challengeFailBtn}
+        </button>
+      </div>
+    </section>
+  );
+}
