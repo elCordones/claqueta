@@ -870,40 +870,39 @@
   /* Footer (David Cordones 2026 AGPL v3 + CC BY-SA 4.0) */
   .app-footer {
     margin-block-start: auto;
-    padding: var(--space-5) var(--space-4);
-    background: color-mix(in srgb, var(--bg-surface) 92%, var(--bg-stage) 8%);
+    padding: var(--space-3) var(--space-4);
     border-block-start: 1px solid var(--border-subtle);
     text-align: center;
-    font-size: 0.84rem;
+    font-size: 0.78rem;
     color: var(--text-muted);
   }
 
   .app-footer .footer-content {
-    max-inline-size: 800px;
+    max-inline-size: 900px;
     margin-inline: auto;
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
+    justify-content: center;
+    gap: 0.25rem 0.5rem;
   }
 
-  .app-footer .footer-badge img {
-    block-size: 31px;
-    inline-size: auto;
-  }
-
-  .app-footer .footer-line1 {
+  .app-footer .footer-brand {
     font-weight: 700;
-    color: var(--text-primary);
+    color: var(--text-secondary);
   }
 
-  .app-footer .footer-line2 a {
+  .app-footer .footer-sep {
+    opacity: 0.45;
+  }
+
+  .app-footer a {
     color: var(--accent-gold);
     text-decoration: none;
     font-weight: 600;
   }
 
-  .app-footer .footer-line2 a:hover {
+  .app-footer a:hover {
     text-decoration: underline;
   }
 }

@@ -197,9 +197,8 @@ export interface TranslationDict {
   printAllTiers: string;
   printShuffleBtn: string;
   printLocalhostQrNote: string;
-  footerLine2Prefix: string;
-  footerLine2Mid: string;
-  footerLine2Suffix: string;
+  footerCodeLabel: string;
+  footerContentLabel: string;
 }
 
 export const TRANSLATIONS: Record<Language, TranslationDict> = {
@@ -467,9 +466,8 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     printAllTiers: 'Tots els nivells',
     printShuffleBtn: 'Nou paquet aleatori',
     printLocalhostQrNote: 'Mode local detectat: els QR impresos apunten automàticament a la web pública (elcordones.github.io/claqueta) perquè funcionin sempre en paper.',
-    footerLine2Prefix: 'Llicència del codi: AGPL v3 · Contingut: ',
-    footerLine2Mid: 'CC BY-SA 4.0',
-    footerLine2Suffix: ' (Aquesta obra està sota llicència CC BY-SA 4.0)',
+    footerCodeLabel: 'Codi',
+    footerContentLabel: 'Contingut',
   },
   es: {
     appName: 'Claqueta',
@@ -735,8 +733,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     printAllTiers: 'Todos los niveles',
     printShuffleBtn: 'Nuevo paquete aleatorio',
     printLocalhostQrNote: 'Modo local detectado: los QR impresos apuntan automáticamente a la web pública (elcordones.github.io/claqueta) para que funcionen siempre en papel.',
-    footerLine2Prefix: 'Licencia del código: AGPL v3 · Contenido: ',
-    footerLine2Mid: 'CC BY-SA 4.0',
-    footerLine2Suffix: ' (Esta obra está bajo licencia CC BY-SA 4.0)',
+    footerCodeLabel: 'Código',
+    footerContentLabel: 'Contenido',
   },
 };

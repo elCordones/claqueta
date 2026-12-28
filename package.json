@@ -1,7 +1,7 @@
 {
   "name": "claqueta",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Claqueta — El Gran Joc del Cinema en català i castellà per a Smart TV, tauleta i tauler físic imprimible",
   "type": "module",
   "scripts": {

@@ -5,39 +5,38 @@ interface FooterProps {
   lang: Language;
 }
 
+const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.2.1';
+
 export function Footer({ lang }: FooterProps) {
   const t = TRANSLATIONS[lang];
   return (
     <footer className="app-footer">
       <div className="footer-content">
-        <div className="footer-badge">
+        <span className="footer-brand">Claqueta v{APP_VERSION}</span>
+        <span className="footer-sep" aria-hidden="true">·</span>
+        <span>© 2026 David Cordones</span>
+        <span className="footer-sep" aria-hidden="true">·</span>
+        <span>
+          {t.footerCodeLabel}{' '}
           <a
-            href="https://creativecommons.org/licenses/by-sa/4.0/"
+            href="https://www.gnu.org/licenses/agpl-3.0.html"
             target="_blank"
             rel="noopener noreferrer"
-            title="Llicència Creative Commons BY-SA 4.0"
           >
-            <img
-              src="https://mirrors.creativecommons.org/presskit/buttons/88x31/svg/by-sa.svg"
-              alt="Llicència CC BY-SA 4.0"
-              width={88}
-              height={31}
-              loading="lazy"
-            />
+            AGPL v3
           </a>
-        </div>
-        <p className="footer-line1">© David Cordones · 2026</p>
-        <p className="footer-line2">
-          {t.footerLine2Prefix}
+        </span>
+        <span className="footer-sep" aria-hidden="true">·</span>
+        <span>
+          {t.footerContentLabel}{' '}
           <a
             href="https://creativecommons.org/licenses/by-sa/4.0/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            {t.footerLine2Mid}
+            CC BY-SA 4.0
           </a>
-          {t.footerLine2Suffix}
-        </p>
+        </span>
       </div>
     </footer>
   );

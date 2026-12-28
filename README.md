@@ -12,7 +12,7 @@
   <a href="https://elcordones.github.io/claqueta/">
     <img src="https://img.shields.io/badge/Demo-GitHub%20Pages-c82333?style=flat-square" alt="Demo en directe a GitHub Pages" />
   </a>
-  <img src="https://img.shields.io/badge/Versi%C3%B3-1.2-d4a238?style=flat-square" alt="Versió 1.2" />
+  <img src="https://img.shields.io/badge/Versi%C3%B3-1.2.1-d4a238?style=flat-square" alt="Versió 1.2.1" />
   <img src="https://img.shields.io/badge/Cat%C3%A0leg-264%20Pel%C2%B7l%C3%ADcules%20CA%2FES-2b5f8c?style=flat-square" alt="264 pel·lícules en català i castellà" />
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/Codi-AGPL%20v3-2d6a4f?style=flat-square" alt="Llicència GNU AGPL v3" />
