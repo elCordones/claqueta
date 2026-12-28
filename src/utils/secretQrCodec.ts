@@ -1,6 +1,57 @@
-import { SecretCardPayload } from '../types/game';
+import { ChallengeCategory, ChallengeSubmode, SecretCardPayload } from '../types/game';
 
 const XOR_MASK = [0x5a, 0x33, 0xa7, 0x19, 0xc4, 0x6e, 0x81, 0x2d];
+
+const VALID_CATEGORIES = new Set<ChallengeCategory>([
+  'performance',
+  'censored',
+  'visual',
+  'dossier',
+  'cast',
+]);
+
+const VALID_SUBMODES = new Set<ChallengeSubmode>([
+  'mime',
+  'quote_hum',
+  'taboo',
+  'one_word',
+  'framed',
+  'poster_blur',
+  'screendle',
+  'actorle_link',
+]);
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+export function isValidSecretCardPayload(val: unknown): val is SecretCardPayload {
+  if (!val || typeof val !== 'object') return false;
+  const p = val as Record<string, unknown>;
+  return (
+    p.v === 1 &&
+    (p.lang === 'ca' || p.lang === 'es') &&
+    typeof p.titleCa === 'string' &&
+    p.titleCa.trim().length > 0 &&
+    typeof p.titleEs === 'string' &&
+    p.titleEs.trim().length > 0 &&
+    typeof p.titleOriginal === 'string' &&
+    typeof p.year === 'number' &&
+    Number.isFinite(p.year) &&
+    typeof p.category === 'string' &&
+    VALID_CATEGORIES.has(p.category as ChallengeCategory) &&
+    typeof p.submode === 'string' &&
+    VALID_SUBMODES.has(p.submode as ChallengeSubmode) &&
+    isStringArray(p.tabooCa) &&
+    isStringArray(p.tabooEs) &&
+    typeof p.hintCa === 'string' &&
+    typeof p.hintEs === 'string' &&
+    typeof p.quoteCa === 'string' &&
+    typeof p.quoteEs === 'string' &&
+    typeof p.durationSec === 'number' &&
+    Number.isFinite(p.durationSec)
+  );
+}
 
 function bytesToBase64Url(bytes: Uint8Array): string {
   let binary = '';
@@ -44,8 +95,8 @@ export function decodeSecretPayload(token: string): SecretCardPayload | null {
       rawBytes[i] = obfuscated[i] ^ XOR_MASK[i % XOR_MASK.length] ^ ((i * 17) & 0xff);
     }
     const json = new TextDecoder().decode(rawBytes);
-    const parsed = JSON.parse(json) as SecretCardPayload;
-    if (!parsed || parsed.v !== 1 || !parsed.titleCa || !parsed.titleEs) {
+    const parsed: unknown = JSON.parse(json);
+    if (!isValidSecretCardPayload(parsed)) {
       return null;
     }
     return parsed;
@@ -57,5 +108,9 @@ export function decodeSecretPayload(token: string): SecretCardPayload | null {
 export function extractSecretFromHash(hash: string): SecretCardPayload | null {
   const prefix = '#secret=';
   if (!hash.startsWith(prefix)) return null;
-  return decodeSecretPayload(decodeURIComponent(hash.slice(prefix.length)));
+  try {
+    return decodeSecretPayload(decodeURIComponent(hash.slice(prefix.length)));
+  } catch {
+    return null;
+  }
 }

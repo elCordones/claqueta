@@ -16,7 +16,7 @@ interface DossierScreendleChallengeProps {
   displayMode: DisplayMode;
   onSwapReel: () => void;
   onWin: (outcome: TurnOutcome) => void;
-  onFail: () => void;
+  onFail: (eliminatedIds?: string[]) => void;
 }
 
 export function DossierScreendleChallenge({
@@ -29,13 +29,13 @@ export function DossierScreendleChallenge({
   onFail,
 }: DossierScreendleChallengeProps) {
   const t = TRANSLATIONS[lang];
-  const isCa = lang === 'ca';
   const [openedCount, setOpenedCount] = useState(1);
   const [tries, setTries] = useState<string[]>([]);
   const [eliminatedIds, setEliminatedIds] = useState<string[]>([]);
   const [inputMode, setInputMode] = useState<'choices' | 'search'>(
     displayMode === 'tv' ? 'choices' : 'search'
   );
+  const [usedChoices, setUsedChoices] = useState<boolean>(displayMode === 'tv');
   const [wrongMsg, setWrongMsg] = useState(false);
   const [couchReveal, setCouchReveal] = useState(false);
 
@@ -44,11 +44,14 @@ export function DossierScreendleChallenge({
     setTries([]);
     setEliminatedIds([]);
     setInputMode(displayMode === 'tv' ? 'choices' : 'search');
+    setUsedChoices(displayMode === 'tv');
     setWrongMsg(false);
     setCouchReveal(false);
   }, [turn.movie.id, displayMode]);
 
-  const pointsValue = Math.max(1, 6 - openedCount);
+  const isCappedToThree = inputMode === 'choices' || usedChoices;
+  const rawPoints = Math.max(1, 6 - openedCount);
+  const pointsValue = isCappedToThree ? Math.min(3, rawPoints) : rawPoints;
 
   const clueBodies = [
     `${turn.movie.year} (${t.decades[turn.movie.decade]}) · ${turn.movie.genres.map((g) => t.genres[g]).join(', ')} · ${turn.movie.runtimeMin} min`,
@@ -75,13 +78,17 @@ export function DossierScreendleChallenge({
       sfx.playTabooAlarm();
       setWrongMsg(true);
       setTries((prev) => [...prev, guessText]);
+      const nextEliminated =
+        selectedMovie && !eliminatedIds.includes(selectedMovie.id)
+          ? [...eliminatedIds, selectedMovie.id]
+          : eliminatedIds;
       if (selectedMovie) {
-        setEliminatedIds((prev) => (prev.includes(selectedMovie.id) ? prev : [...prev, selectedMovie.id]));
+        setEliminatedIds(nextEliminated);
       }
       if (openedCount < 5) {
         setOpenedCount((c) => c + 1);
       } else {
-        onFail();
+        onFail(nextEliminated);
       }
     }
   };
@@ -105,6 +112,7 @@ export function DossierScreendleChallenge({
         <div className="stack-sm">
           {t.envelopes.map((label, idx) => {
             const isOpen = idx < openedCount;
+            const envPts = isCappedToThree ? Math.min(3, 6 - (idx + 1)) : 6 - (idx + 1);
             return (
               <article key={label} className={`envelope-card ${isOpen ? '' : 'is-locked'}`}>
                 <div className="row-between">
@@ -112,7 +120,7 @@ export function DossierScreendleChallenge({
                     {isOpen ? <LockOpen size={16} className="text-gold" aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />}
                     {label}
                   </strong>
-                  <small className="text-muted">{6 - (idx + 1)} pts</small>
+                  <small className="text-muted">{envPts} pts</small>
                 </div>
                 {isOpen ? (
                   <p style={{ fontSize: '1.02rem' }}>{clueBodies[idx]}</p>
@@ -150,9 +158,12 @@ export function DossierScreendleChallenge({
               aria-selected={inputMode === 'choices'}
               className={`btn ${inputMode === 'choices' ? 'btn-gold' : ''}`}
               style={{ padding: '0.4rem 0.85rem', fontSize: '0.84rem' }}
-              onClick={() => setInputMode('choices')}
+              onClick={() => {
+                setInputMode('choices');
+                setUsedChoices(true);
+              }}
             >
-              🎯 {isCa ? '4 Opcions (Comandament TV)' : '4 Opciones (Mando TV)'}
+              🎯 {t.inputModeChoices}
             </button>
             <button
               type="button"
@@ -162,7 +173,7 @@ export function DossierScreendleChallenge({
               style={{ padding: '0.4rem 0.85rem', fontSize: '0.84rem' }}
               onClick={() => setInputMode('search')}
             >
-              ⌨️ {isCa ? 'Escriure títol' : 'Escribir título'}
+              ⌨️ {t.inputModeSearch}
             </button>
           </div>
 
@@ -170,6 +181,7 @@ export function DossierScreendleChallenge({
             <TvMultipleChoicePad
               targetMovie={turn.movie}
               lang={lang}
+              seedSuffix={turn.choiceSeed ?? String(turn.turnNumber)}
               eliminatedIds={eliminatedIds}
               disabled={couchReveal}
               onSelectMovie={(m) => handleGuess(getLocalizedTitle(m, lang), m)}
@@ -231,7 +243,7 @@ export function DossierScreendleChallenge({
                     className="btn btn-danger"
                     onClick={() => {
                       sfx.playTimeUp();
-                      onFail();
+                      onFail(eliminatedIds);
                     }}
                   >
                     <X size={17} aria-hidden="true" />
@@ -247,7 +259,7 @@ export function DossierScreendleChallenge({
             className="btn btn-ghost"
             onClick={() => {
               sfx.playTimeUp();
-              onFail();
+              onFail(eliminatedIds);
             }}
           >
             {t.challengeFailBtn}

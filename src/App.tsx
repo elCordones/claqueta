@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   BookOpen,
   Maximize2,
@@ -26,8 +26,6 @@ import { SetupLobby } from './components/SetupLobby';
 import { ScoreboardBar } from './components/ScoreboardBar';
 import { BoardCompanionHub } from './components/BoardCompanionHub';
 import { ClapperboardTurnIntro } from './components/ClapperboardTurnIntro';
-import { SecretCardReveal } from './components/SecretCardReveal';
-import { SecretMobileCardView } from './components/SecretMobileCardView';
 import { PerformanceChallenge } from './components/challenges/PerformanceChallenge';
 import { CensoredScriptChallenge } from './components/challenges/CensoredScriptChallenge';
 import { VisualProjectionChallenge } from './components/challenges/VisualProjectionChallenge';
@@ -35,11 +33,28 @@ import { DossierScreendleChallenge } from './components/challenges/DossierScreen
 import { CastActorleChallenge } from './components/challenges/CastActorleChallenge';
 import { ReboundPanel } from './components/challenges/ReboundPanel';
 import { TurnResolutionModal } from './components/TurnResolutionModal';
-import { GalaVictoryScreen } from './components/GalaVictoryScreen';
-import { SettingsModal } from './components/SettingsModal';
-import { RulesModal } from './components/RulesModal';
-import { DirectorDeckModal } from './components/DirectorDeckModal';
-import { PrintStudioModal } from './components/print/PrintStudioModal';
+
+const SecretCardReveal = lazy(() =>
+  import('./components/SecretCardReveal').then((m) => ({ default: m.SecretCardReveal }))
+);
+const SecretMobileCardView = lazy(() =>
+  import('./components/SecretMobileCardView').then((m) => ({ default: m.SecretMobileCardView }))
+);
+const GalaVictoryScreen = lazy(() =>
+  import('./components/GalaVictoryScreen').then((m) => ({ default: m.GalaVictoryScreen }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+const RulesModal = lazy(() =>
+  import('./components/RulesModal').then((m) => ({ default: m.RulesModal }))
+);
+const DirectorDeckModal = lazy(() =>
+  import('./components/DirectorDeckModal').then((m) => ({ default: m.DirectorDeckModal }))
+);
+const PrintStudioModal = lazy(() =>
+  import('./components/print/PrintStudioModal').then((m) => ({ default: m.PrintStudioModal }))
+);
 
 const LANG_KEY = 'accio_lang_v1';
 const THEME_KEY = 'accio_theme_v1';
@@ -106,11 +121,16 @@ export default function App() {
   useEffect(() => {
     // 1-click private TMDB activation via #tmdb=<token> (saves to localStorage and strips hash immediately)
     if (typeof window !== 'undefined' && window.location.hash.startsWith('#tmdb=')) {
-      const token = decodeURIComponent(window.location.hash.slice(6)).trim();
-      if (token) {
-        saveTmdbToken(token);
+      try {
+        const token = decodeURIComponent(window.location.hash.slice(6)).trim();
+        if (token) {
+          saveTmdbToken(token);
+        }
+      } catch {
+        // Ignore malformed percent-encoding in hash
+      } finally {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
       }
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
     const onHash = () => setMobileSecret(extractSecretFromHash(window.location.hash));
     window.addEventListener('hashchange', onHash);
@@ -153,7 +173,11 @@ export default function App() {
 
   // Standalone Mobile Secret Card Route (scanned from TV QR)
   if (mobileSecret) {
-    return <SecretMobileCardView payload={mobileSecret} />;
+    return (
+      <Suspense fallback={null}>
+        <SecretMobileCardView payload={mobileSecret} />
+      </Suspense>
+    );
   }
 
   const t = TRANSLATIONS[lang];
@@ -192,10 +216,10 @@ export default function App() {
             </span>
           </button>
 
-          <nav className="header-actions" aria-label="Navegació principal">
+          <nav className="header-actions" aria-label={t.navMainAria}>
             {displayMode === 'tv' && (
               <span className="tv-remote-hint" aria-hidden="true">
-                📺 {lang === 'ca' ? 'Comandament TV: ▲▼◄► + OK' : 'Mando TV: ▲▼◄► + OK'}
+                📺 {t.tvRemoteHint}
               </span>
             )}
             {match && (
@@ -229,7 +253,7 @@ export default function App() {
               className="btn"
               style={{ padding: '0.45rem 0.7rem' }}
               onClick={() => setLang(lang === 'ca' ? 'es' : 'ca')}
-              title="Canviar idioma Català / Castellano"
+              title={t.navSwitchLangTitle}
             >
               {lang === 'ca' ? 'CA' : 'ES'}
             </button>
@@ -321,15 +345,17 @@ export default function App() {
             )}
 
             {match.phase === 'secret_reveal' && activeTurn && activeTeam && (
-              <SecretCardReveal
-                turn={activeTurn}
-                team={activeTeam}
-                lang={lang}
-                displayMode={displayMode}
-                turnSeconds={match.config.turnSeconds}
-                onSwapReel={engine.swapMovieReel}
-                onStartPlaying={() => runTransition(() => engine.startPlayingAfterSecret())}
-              />
+              <Suspense fallback={null}>
+                <SecretCardReveal
+                  turn={activeTurn}
+                  team={activeTeam}
+                  lang={lang}
+                  displayMode={displayMode}
+                  turnSeconds={match.config.turnSeconds}
+                  onSwapReel={engine.swapMovieReel}
+                  onStartPlaying={() => runTransition(() => engine.startPlayingAfterSecret())}
+                />
+              </Suspense>
             )}
 
             {match.phase === 'playing' && activeTurn && activeTeam && (
@@ -381,7 +407,7 @@ export default function App() {
                     displayMode={displayMode}
                     onSwapReel={engine.swapMovieReel}
                     onWin={(outcome) => runTransition(() => engine.finishTurn(outcome))}
-                    onFail={() => runTransition(() => engine.enterRebound())}
+                    onFail={(elim) => runTransition(() => engine.enterRebound(elim))}
                   />
                 )}
 
@@ -393,7 +419,7 @@ export default function App() {
                     displayMode={displayMode}
                     onSwapReel={engine.swapMovieReel}
                     onWin={(outcome) => runTransition(() => engine.finishTurn(outcome))}
-                    onFail={() => runTransition(() => engine.enterRebound())}
+                    onFail={(elim) => runTransition(() => engine.enterRebound(elim))}
                   />
                 )}
 
@@ -405,7 +431,7 @@ export default function App() {
                     displayMode={displayMode}
                     onSwapReel={engine.swapMovieReel}
                     onWin={(outcome) => runTransition(() => engine.finishTurn(outcome))}
-                    onFail={() => runTransition(() => engine.enterRebound())}
+                    onFail={(elim) => runTransition(() => engine.enterRebound(elim))}
                   />
                 )}
               </>
@@ -432,12 +458,14 @@ export default function App() {
             )}
 
             {match.phase === 'victory' && (
-              <GalaVictoryScreen
-                match={match}
-                lang={lang}
-                onRematch={() => runTransition(() => engine.rematchSameTeams())}
-                onReturnLobby={() => runTransition(() => engine.returnToLobby())}
-              />
+              <Suspense fallback={null}>
+                <GalaVictoryScreen
+                  match={match}
+                  lang={lang}
+                  onRematch={() => runTransition(() => engine.rematchSameTeams())}
+                  onReturnLobby={() => runTransition(() => engine.returnToLobby())}
+                />
+              </Suspense>
             )}
           </div>
         )}
@@ -445,31 +473,39 @@ export default function App() {
 
       <Footer lang={lang} />
 
-      {/* Native HTML5 <dialog> Modals */}
-      <SettingsModal
-        open={settingsOpen}
-        lang={lang}
-        theme={theme}
-        displayMode={displayMode}
-        onChangeLang={setLang}
-        onChangeTheme={setTheme}
-        onChangeDisplayMode={setDisplayMode}
-        onClose={() => setSettingsOpen(false)}
-      />
+      {/* Native HTML5 <dialog> Modals (lazy-loaded on first open) */}
+      <Suspense fallback={null}>
+        {settingsOpen && (
+          <SettingsModal
+            open={settingsOpen}
+            lang={lang}
+            theme={theme}
+            displayMode={displayMode}
+            onChangeLang={setLang}
+            onChangeTheme={setTheme}
+            onChangeDisplayMode={setDisplayMode}
+            onClose={() => setSettingsOpen(false)}
+          />
+        )}
 
-      <RulesModal open={rulesOpen} lang={lang} onClose={() => setRulesOpen(false)} />
+        {rulesOpen && <RulesModal open={rulesOpen} lang={lang} onClose={() => setRulesOpen(false)} />}
 
-      <DirectorDeckModal
-        open={directorDeckOpen}
-        lang={lang}
-        onClose={() => setDirectorDeckOpen(false)}
-      />
+        {directorDeckOpen && (
+          <DirectorDeckModal
+            open={directorDeckOpen}
+            lang={lang}
+            onClose={() => setDirectorDeckOpen(false)}
+          />
+        )}
 
-      <PrintStudioModal
-        open={printOpen}
-        initialLang={lang}
-        onClose={() => setPrintOpen(false)}
-      />
+        {printOpen && (
+          <PrintStudioModal
+            open={printOpen}
+            initialLang={lang}
+            onClose={() => setPrintOpen(false)}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

@@ -27,8 +27,7 @@ export function ReboundPanel({
   const t = TRANSLATIONS[lang];
   const rivalTeams = teams.filter((_, idx) => idx !== activeTeamIndex);
   const [selectedRivalId, setSelectedRivalId] = useState<string>(rivalTeams[0]?.id ?? '');
-  const [missMsg, setMissMsg] = useState(false);
-  const [eliminatedIds, setEliminatedIds] = useState<string[]>([]);
+  const reboundPoints = 2 * turn.pointsMultiplier;
 
   const handleGuess = (guessText: string, selectedMovie?: MovieEntry) => {
     const matched = selectedMovie?.id === turn.movie.id || isTitleMatch(guessText, turn.movie);
@@ -44,10 +43,14 @@ export function ReboundPanel({
       });
     } else {
       sfx.playTabooAlarm();
-      setMissMsg(true);
-      if (selectedMovie) {
-        setEliminatedIds((prev) => (prev.includes(selectedMovie.id) ? prev : [...prev, selectedMovie.id]));
-      }
+      onResolve({
+        won: false,
+        winnerTeamId: null,
+        pointsAwarded: 0,
+        awardedOscar: null,
+        wasRebound: false,
+        reason: 'rebound_miss',
+      });
     }
   };
 
@@ -60,7 +63,9 @@ export function ReboundPanel({
         <Zap size={26} aria-hidden="true" />
         <h2>{t.challengeReboundBanner}</h2>
       </div>
-      <p className="text-secondary">{t.challengeReboundDesc}</p>
+      <p className="text-secondary">
+        {t.challengeReboundDesc.replace('{points}', String(reboundPoints))}
+      </p>
 
       <div className="pill-group" style={{ justifyContent: 'center' }}>
         {rivalTeams.map((team) => (
@@ -69,10 +74,7 @@ export function ReboundPanel({
               type="radio"
               name="rebound-team"
               checked={selectedRivalId === team.id}
-              onChange={() => {
-                setSelectedRivalId(team.id);
-                setMissMsg(false);
-              }}
+              onChange={() => setSelectedRivalId(team.id)}
             />
             {team.avatar} {team.name}
           </label>
@@ -83,24 +85,19 @@ export function ReboundPanel({
         <TvMultipleChoicePad
           targetMovie={turn.movie}
           lang={lang}
-          eliminatedIds={eliminatedIds}
+          seedSuffix={`rebound-${turn.choiceSeed ?? turn.turnNumber}`}
+          excludeIds={turn.eliminatedMovieIds ?? []}
+          autoFocusFirst
           onSelectMovie={(m) => handleGuess(getLocalizedTitle(m, lang), m)}
         />
       ) : (
         <MovieAutocomplete lang={lang} onSubmitGuess={handleGuess} />
       )}
 
-      {missMsg && (
-        <p role="alert" style={{ color: 'var(--accent-danger)', fontWeight: 700 }}>
-          ✕ {t.challengeWrongGuess}
-        </p>
-      )}
-
       <div className="row-wrap" style={{ justifyContent: 'center' }}>
         <button
           type="button"
           className="btn btn-success"
-          data-tv-autofocus="true"
           onClick={() => {
             sfx.playSuccessFanfare();
             onResolve({
@@ -113,7 +110,7 @@ export function ReboundPanel({
             });
           }}
         >
-          🏆 {lang === 'ca' ? 'Encertat oral (+2 pts)' : 'Acertado oral (+2 pts)'}
+          🏆 {t.challengeReboundOralBtn.replace('{points}', String(reboundPoints))}
         </button>
 
         <button

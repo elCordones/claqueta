@@ -182,12 +182,12 @@ export function RulesModal({ open, lang, onClose }: RulesModalProps) {
 
             <div className="envelope-card">
               <strong style={{ fontSize: '1.05rem', color: 'var(--accent-gold)' }}>
-                ⚡ {isCa ? 'El Rebot (Robatori de +2 punts)' : 'El Rebote (Robo de +2 puntos)'}
+                ⚡ {isCa ? 'El Rebot (1 únic intent · +2 punts)' : 'El Rebote (1 único intento · +2 puntos)'}
               </strong>
               <p className="text-secondary" style={{ fontSize: '0.92rem', marginBlockStart: '0.3rem' }}>
                 {isCa
-                  ? 'Si l’equip actiu esgota el temps, falla tots els intents o pronuncia una paraula Tabú, s’obre una oportunitat de Rebot per a la resta d’equips: qui l’encerti suma +2 punts (sense llevar Estatueta).'
-                  : 'Si el equipo activo agota el tiempo, falla todos los intentos o pronuncia una palabra Tabú, se abre una oportunidad de Rebote para el resto de equipos: quien acierte suma +2 puntos.'}
+                  ? 'Si l’equip actiu esgota el temps, falla tots els intents o pronuncia una paraula Tabú, s’obre una oportunitat de Rebot d’1 sol intent per a la resta d’equips: qui l’encerti suma +2 punts (o +4 si hi havia Càmera Ràpida x2, sense llevar Estatueta).'
+                  : 'Si el equipo activo agota el tiempo, falla todos los intentos o pronuncia una palabra Tabú, se abre una oportunidad de Rebote de 1 solo intento para el resto de equipos: quien acierte suma +2 puntos (o +4 si había Cámara Rápida x2, sin quitar Estatuilla).'}
               </p>
             </div>
 
@@ -226,8 +226,8 @@ export function RulesModal({ open, lang, onClose }: RulesModalProps) {
                 </li>
                 <li>
                   {isCa
-                    ? 'A les proves visuals i de deducció, si no teniu teclat a mà al sofà, premeu «Mode Sofà TV: Dir en veu alta i comprovar 👁️» per validar la resposta amb un clic.'
-                    : 'En las pruebas visuales y de deducción, si no tenéis teclado a mano en el sofá, pulsad «Modo Sofá TV: Decir en voz alta y comprobar 👁️».'}
+                    ? 'A les proves visuals i de deducció, podeu respondre amb el selector ràpid de 4 Opcions amb el comandament de la TV (puntuació màxima de 3 punts) o prémer «Mode Sofà TV: Dir en veu alta i comprovar 👁️» per validar-ho oralment.'
+                    : 'En las pruebas visuales y de deducción, podéis responder con el selector rápido de 4 Opciones con el mando de la TV (puntuación máxima de 3 puntos) o pulsar «Modo Sofá TV: Decir en voz alta y comprobar 👁️» para validarlo en voz alta.'}
                 </li>
               </ul>
             </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Pause, Play, Plus, X } from 'lucide-react';
 import { ActiveTurn, Language, Team, TurnOutcome } from '../../types/game';
 import { TRANSLATIONS } from '../../i18n/translations';
@@ -29,10 +29,13 @@ export function PerformanceChallenge({
   const effectiveDuration = turn.pointsMultiplier === 2 ? Math.max(25, Math.round(durationSec / 2)) : durationSec;
   const [secondsLeft, setSecondsLeft] = useState(effectiveDuration);
   const [running, setRunning] = useState(true);
+  const [extraTimeUsed, setExtraTimeUsed] = useState(false);
+  const failBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setSecondsLeft(effectiveDuration);
     setRunning(true);
+    setExtraTimeUsed(false);
   }, [turn.movie.id, effectiveDuration]);
 
   useEffect(() => {
@@ -40,6 +43,7 @@ export function PerformanceChallenge({
     if (secondsLeft <= 0) {
       sfx.playTimeUp();
       setRunning(false);
+      failBtnRef.current?.focus();
       return;
     }
     const id = window.setTimeout(() => {
@@ -51,7 +55,7 @@ export function PerformanceChallenge({
     return () => window.clearTimeout(id);
   }, [running, secondsLeft]);
 
-  const pointsValue = secondsLeft >= Math.round(effectiveDuration * 0.5) ? 4 : 3;
+  const pointsValue = !extraTimeUsed && secondsLeft >= Math.round(effectiveDuration * 0.5) ? 4 : 3;
 
   return (
     <section
@@ -76,20 +80,41 @@ export function PerformanceChallenge({
         <div
           className={`reel-timer ${secondsLeft <= 10 ? 'is-urgent' : ''}`}
           aria-live="off"
-          aria-label={`${secondsLeft} segons`}
+          aria-label={t.timerSecondsAria.replace('{seconds}', String(secondsLeft))}
         >
           {secondsLeft}
         </div>
 
+        {secondsLeft === 0 && (
+          <div
+            role="status"
+            style={{
+              padding: '0.45rem 1.15rem',
+              borderRadius: 'var(--radius-pill)',
+              background: 'var(--accent-danger-soft)',
+              border: '1px solid var(--accent-danger)',
+              color: 'var(--accent-danger)',
+              fontWeight: 800,
+              letterSpacing: '0.08em',
+            }}
+          >
+            ⏰ {t.challengeTimeUpBadge}
+          </div>
+        )}
+
         <div className="row-wrap" style={{ justifyContent: 'center' }}>
           <button type="button" className="btn" onClick={() => setRunning((r) => !r)}>
             {running ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-            {running ? (lang === 'ca' ? 'Pausa' : 'Pausa') : lang === 'ca' ? 'Reprendre' : 'Reanudar'}
+            {running ? t.timerPause : t.timerResume}
           </button>
           <button
             type="button"
             className="btn"
-            onClick={() => setSecondsLeft((s) => s + 15)}
+            disabled={extraTimeUsed}
+            onClick={() => {
+              setExtraTimeUsed(true);
+              setSecondsLeft((s) => s + 15);
+            }}
           >
             <Plus size={16} aria-hidden="true" />
             15s
@@ -128,6 +153,7 @@ export function PerformanceChallenge({
         </button>
 
         <button
+          ref={failBtnRef}
           type="button"
           className="btn btn-danger btn-lg"
           onClick={() => {

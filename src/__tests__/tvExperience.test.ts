@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { MOVIE_CATALOG } from '../data/movies';
 import { buildSmartMovieChoices } from '../components/TvMultipleChoicePad';
-import { findBestSpatialCandidate, SpatialCandidate, SpatialRect } from '../hooks/useTvSpatialNav';
+import {
+  findBestSpatialCandidate,
+  shouldHandleSpatialArrow,
+  SpatialCandidate,
+  SpatialRect,
+} from '../hooks/useTvSpatialNav';
 
 describe('Smart TV 10-Foot Experience & D-Pad Navigation', () => {
   it('generates 4 unique deterministic plausible choices always containing the target movie', () => {
@@ -55,5 +60,48 @@ describe('Smart TV 10-Foot Experience & D-Pad Navigation', () => {
     ];
     expect(findBestSpatialCandidate(rectD, fromD, 'up')).toBe('B');
     expect(findBestSpatialCandidate(rectD, fromD, 'left')).toBe('C');
+  });
+
+  it('varies TV decoys/order across different turn seeds and excludes discarded movies (#2, #3)', () => {
+    const target = MOVIE_CATALOG.find((m) => m.id === 'toy-story')!;
+    const turn1 = buildSmartMovieChoices(target, MOVIE_CATALOG, '1-101');
+    const turn2 = buildSmartMovieChoices(target, MOVIE_CATALOG, '2-987654');
+
+    expect(turn1.map((m) => m.id)).not.toEqual(turn2.map((m) => m.id));
+
+    const excluded = turn1.filter((m) => m.id !== target.id).map((m) => m.id);
+    const reboundChoices = buildSmartMovieChoices(target, MOVIE_CATALOG, 'rebound-1-101', excluded);
+    expect(reboundChoices).toHaveLength(4);
+    expect(reboundChoices.some((m) => m.id === target.id)).toBe(true);
+    for (const exId of excluded) {
+      expect(reboundChoices.some((m) => m.id === exId)).toBe(false);
+    }
+  });
+
+  it('allows TV D-Pad Up/Down escape from single-line inputs unless autocomplete is open, and Left/Right from selects (#6)', () => {
+    const wrap = document.createElement('div');
+    wrap.className = 'autocomplete-wrap';
+    const input = document.createElement('input');
+    input.type = 'search';
+    wrap.appendChild(input);
+
+    expect(shouldHandleSpatialArrow(input, 'down', true)).toBe(true);
+    expect(shouldHandleSpatialArrow(input, 'up', true)).toBe(true);
+    expect(shouldHandleSpatialArrow(input, 'left', true)).toBe(false);
+    expect(shouldHandleSpatialArrow(input, 'right', true)).toBe(false);
+    expect(shouldHandleSpatialArrow(input, 'down', false)).toBe(false);
+
+    // When autocomplete list is open, Up/Down stays inside the list
+    const list = document.createElement('ul');
+    list.className = 'autocomplete-list';
+    wrap.appendChild(list);
+    expect(shouldHandleSpatialArrow(input, 'down', true)).toBe(false);
+    expect(shouldHandleSpatialArrow(input, 'up', true)).toBe(false);
+
+    // Select allows Left/Right escape in TV mode while keeping Up/Down native
+    const select = document.createElement('select');
+    expect(shouldHandleSpatialArrow(select, 'left', true)).toBe(true);
+    expect(shouldHandleSpatialArrow(select, 'right', true)).toBe(true);
+    expect(shouldHandleSpatialArrow(select, 'down', true)).toBe(false);
   });
 });

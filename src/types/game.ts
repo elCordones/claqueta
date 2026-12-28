@@ -144,6 +144,8 @@ export interface ActiveTurn {
   movie: MovieEntry;
   isGrandFinale: boolean;
   pointsMultiplier: number;
+  choiceSeed?: string;
+  eliminatedMovieIds?: string[];
   outcome?: TurnOutcome;
 }
 
@@ -157,7 +159,7 @@ export interface MatchState {
   usedMovieIds: string[];
   activeTurn: ActiveTurn | null;
   winnerTeamId: string | null;
-  fastestWinMovie?: { title: string; teamName: string; points: number };
+  bestWinMovie?: { title: string; teamName: string; points: number };
 }
 
 export interface SecretCardPayload {

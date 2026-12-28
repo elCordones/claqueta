@@ -17,7 +17,7 @@ interface VisualProjectionChallengeProps {
   displayMode: DisplayMode;
   onSwapReel: () => void;
   onWin: (outcome: TurnOutcome) => void;
-  onFail: () => void;
+  onFail: (eliminatedIds?: string[]) => void;
 }
 
 const STEP_SECONDS = 6;
@@ -59,6 +59,7 @@ export function VisualProjectionChallenge({
   const [inputMode, setInputMode] = useState<'choices' | 'search'>(
     displayMode === 'tv' ? 'choices' : 'search'
   );
+  const [usedChoices, setUsedChoices] = useState<boolean>(displayMode === 'tv');
   const [eliminatedIds, setEliminatedIds] = useState<string[]>([]);
 
   // Step 1..5 (points = 6 - step)
@@ -82,6 +83,7 @@ export function VisualProjectionChallenge({
     setTries([]);
     setEliminatedIds([]);
     setInputMode(displayMode === 'tv' ? 'choices' : 'search');
+    setUsedChoices(displayMode === 'tv');
     fetchMovieMedia(turn.movie).then((bundle) => {
       if (mounted) {
         setMedia(bundle);
@@ -134,7 +136,9 @@ export function VisualProjectionChallenge({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isPoster, buzzed, couchReveal, loading, triggerBuzz]);
 
-  const pointsValue = Math.max(1, 6 - step);
+  const isCappedToThree = inputMode === 'choices' || usedChoices;
+  const rawPoints = Math.max(1, 6 - step);
+  const pointsValue = isCappedToThree ? Math.min(3, rawPoints) : rawPoints;
   const primaryGenre = turn.movie.genres[0] ?? 'drama';
   const [bgA, bgB, genreIcon] = GENRE_PALETTES[primaryGenre] ?? ['#1c1824', '#e6b949', '🎬'];
   const blurPx = [32, 22, 14, 7, 1.5][step - 1] ?? 1.5;
@@ -184,8 +188,12 @@ export function VisualProjectionChallenge({
       sfx.playTabooAlarm();
       setWrongMsg(true);
       setTries((prev) => [...prev, guessText]);
+      const nextEliminated =
+        selectedMovie && !eliminatedIds.includes(selectedMovie.id)
+          ? [...eliminatedIds, selectedMovie.id]
+          : eliminatedIds;
       if (selectedMovie) {
-        setEliminatedIds((prev) => (prev.includes(selectedMovie.id) ? prev : [...prev, selectedMovie.id]));
+        setEliminatedIds(nextEliminated);
       }
       if (step < 5) {
         const next = step + 1;
@@ -197,7 +205,7 @@ export function VisualProjectionChallenge({
           setBuzzed(next === 5);
         }
       } else {
-        onFail();
+        onFail(nextEliminated);
       }
     }
   };
@@ -231,9 +239,9 @@ export function VisualProjectionChallenge({
           ) : isPoster ? (
             <div className="stack-sm">
               {/* 5-step sharpness & points bar */}
-              <div className="blur-meter" aria-label="Nivells d'enfocament">
+              <div className="blur-meter" aria-label={t.blurMeterAria}>
                 {[1, 2, 3, 4, 5].map((lvl) => {
-                  const pts = 6 - lvl;
+                  const pts = isCappedToThree ? Math.min(3, 6 - lvl) : 6 - lvl;
                   const stateCls =
                     lvl === step ? 'is-current' : lvl < step ? 'is-passed' : '';
                   return (
@@ -266,7 +274,7 @@ export function VisualProjectionChallenge({
                   <>
                     <img
                       src={media!.posterUrl!}
-                      alt="Cartell de la pel·lícula misteriosa"
+                      alt={t.posterMysteryAlt}
                       style={{ filter: `blur(${blurPx}px)` }}
                     />
                     {media!.posterHasTitleText && step < 5 && <div className="poster-title-mask" />}
@@ -326,7 +334,7 @@ export function VisualProjectionChallenge({
                 {hasRealBackdrops ? (
                   <img
                     src={media!.backdrops[Math.min(activeFrameIdx, media!.backdrops.length - 1)]}
-                    alt={`Fotograma ${activeFrameIdx + 1}`}
+                    alt={t.frameAlt.replace('{n}', String(activeFrameIdx + 1))}
                   />
                 ) : (
                   <div
@@ -473,9 +481,12 @@ export function VisualProjectionChallenge({
                   aria-selected={inputMode === 'choices'}
                   className={`btn ${inputMode === 'choices' ? 'btn-gold' : ''}`}
                   style={{ padding: '0.4rem 0.85rem', fontSize: '0.84rem' }}
-                  onClick={() => setInputMode('choices')}
+                  onClick={() => {
+                    setInputMode('choices');
+                    setUsedChoices(true);
+                  }}
                 >
-                  🎯 {isCa ? '4 Opcions (Comandament TV)' : '4 Opciones (Mando TV)'}
+                  🎯 {t.inputModeChoices}
                 </button>
                 <button
                   type="button"
@@ -485,7 +496,7 @@ export function VisualProjectionChallenge({
                   style={{ padding: '0.4rem 0.85rem', fontSize: '0.84rem' }}
                   onClick={() => setInputMode('search')}
                 >
-                  ⌨️ {isCa ? 'Escriure títol' : 'Escribir título'}
+                  ⌨️ {t.inputModeSearch}
                 </button>
               </div>
 
@@ -493,6 +504,7 @@ export function VisualProjectionChallenge({
                 <TvMultipleChoicePad
                   targetMovie={turn.movie}
                   lang={lang}
+                  seedSuffix={turn.choiceSeed ?? String(turn.turnNumber)}
                   eliminatedIds={eliminatedIds}
                   disabled={couchReveal}
                   autoFocusFirst={displayMode === 'tv' && (!isPoster || buzzed)}
@@ -570,7 +582,7 @@ export function VisualProjectionChallenge({
                     className="btn btn-danger"
                     onClick={() => {
                       sfx.playTimeUp();
-                      onFail();
+                      onFail(eliminatedIds);
                     }}
                   >
                     <X size={17} aria-hidden="true" />
@@ -586,7 +598,7 @@ export function VisualProjectionChallenge({
             className="btn btn-ghost"
             onClick={() => {
               sfx.playTimeUp();
-              onFail();
+              onFail(eliminatedIds);
             }}
           >
             {t.challengeFailBtn}

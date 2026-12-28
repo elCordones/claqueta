@@ -16,7 +16,7 @@ interface CastActorleChallengeProps {
   displayMode: DisplayMode;
   onSwapReel: () => void;
   onWin: (outcome: TurnOutcome) => void;
-  onFail: () => void;
+  onFail: (eliminatedIds?: string[]) => void;
 }
 
 interface GuessFeedback {
@@ -40,13 +40,13 @@ export function CastActorleChallenge({
   onFail,
 }: CastActorleChallengeProps) {
   const t = TRANSLATIONS[lang];
-  const isCa = lang === 'ca';
   const [step, setStep] = useState(1); // 1..5
   const [guesses, setGuesses] = useState<GuessFeedback[]>([]);
   const [eliminatedIds, setEliminatedIds] = useState<string[]>([]);
   const [inputMode, setInputMode] = useState<'choices' | 'search'>(
     displayMode === 'tv' ? 'choices' : 'search'
   );
+  const [usedChoices, setUsedChoices] = useState<boolean>(displayMode === 'tv');
   const [couchReveal, setCouchReveal] = useState(false);
 
   useEffect(() => {
@@ -54,10 +54,13 @@ export function CastActorleChallenge({
     setGuesses([]);
     setEliminatedIds([]);
     setInputMode(displayMode === 'tv' ? 'choices' : 'search');
+    setUsedChoices(displayMode === 'tv');
     setCouchReveal(false);
   }, [turn.movie.id, displayMode]);
 
-  const pointsValue = Math.max(1, 6 - step);
+  const isCappedToThree = inputMode === 'choices' || usedChoices;
+  const rawPoints = Math.max(1, 6 - step);
+  const pointsValue = isCappedToThree ? Math.min(3, rawPoints) : rawPoints;
 
   const handleGuess = (guessText: string, selectedMovie?: MovieEntry) => {
     const matched = selectedMovie?.id === turn.movie.id || isTitleMatch(guessText, turn.movie);
@@ -94,13 +97,17 @@ export function CastActorleChallenge({
     };
 
     setGuesses((prev) => [...prev, feedback]);
+    const nextEliminated =
+      selectedMovie && !eliminatedIds.includes(selectedMovie.id)
+        ? [...eliminatedIds, selectedMovie.id]
+        : eliminatedIds;
     if (selectedMovie) {
-      setEliminatedIds((prev) => (prev.includes(selectedMovie.id) ? prev : [...prev, selectedMovie.id]));
+      setEliminatedIds(nextEliminated);
     }
     if (step < 5) {
       setStep((s) => s + 1);
     } else {
-      onFail();
+      onFail(nextEliminated);
     }
   };
 
@@ -151,7 +158,7 @@ export function CastActorleChallenge({
               >
                 <div className="row-between">
                   <strong style={{ color: actorVisible ? 'var(--accent-gold)' : 'var(--text-muted)' }}>
-                    ⭐ {actorVisible ? actor.name : `Intèrpret #${idx + 1} (bloquejat)`}
+                    ⭐ {actorVisible ? actor.name : t.challengeCastLockedActor.replace('{n}', String(idx + 1))}
                   </strong>
                 </div>
 
@@ -214,9 +221,12 @@ export function CastActorleChallenge({
               aria-selected={inputMode === 'choices'}
               className={`btn ${inputMode === 'choices' ? 'btn-gold' : ''}`}
               style={{ padding: '0.4rem 0.85rem', fontSize: '0.84rem' }}
-              onClick={() => setInputMode('choices')}
+              onClick={() => {
+                setInputMode('choices');
+                setUsedChoices(true);
+              }}
             >
-              🎯 {isCa ? '4 Opcions (Comandament TV)' : '4 Opciones (Mando TV)'}
+              🎯 {t.inputModeChoices}
             </button>
             <button
               type="button"
@@ -226,7 +236,7 @@ export function CastActorleChallenge({
               style={{ padding: '0.4rem 0.85rem', fontSize: '0.84rem' }}
               onClick={() => setInputMode('search')}
             >
-              ⌨️ {isCa ? 'Escriure títol' : 'Escribir título'}
+              ⌨️ {t.inputModeSearch}
             </button>
           </div>
 
@@ -234,6 +244,7 @@ export function CastActorleChallenge({
             <TvMultipleChoicePad
               targetMovie={turn.movie}
               lang={lang}
+              seedSuffix={turn.choiceSeed ?? String(turn.turnNumber)}
               eliminatedIds={eliminatedIds}
               disabled={couchReveal}
               onSelectMovie={(m) => handleGuess(getLocalizedTitle(m, lang), m)}
@@ -323,7 +334,7 @@ export function CastActorleChallenge({
                     className="btn btn-danger"
                     onClick={() => {
                       sfx.playTimeUp();
-                      onFail();
+                      onFail(eliminatedIds);
                     }}
                   >
                     <X size={17} aria-hidden="true" />
@@ -339,7 +350,7 @@ export function CastActorleChallenge({
             className="btn btn-ghost"
             onClick={() => {
               sfx.playTimeUp();
-              onFail();
+              onFail(eliminatedIds);
             }}
           >
             {t.challengeFailBtn}

@@ -19,12 +19,19 @@ function hashString(input: string): number {
 export function buildSmartMovieChoices(
   target: MovieEntry,
   catalog: MovieEntry[] = MOVIE_CATALOG,
-  seedSuffix = ''
+  seedSuffix = 'tv4',
+  excludeIds: string[] = []
 ): MovieEntry[] {
   const seed = hashString(`${target.id}:${seedSuffix}`);
+  const excludeSet = new Set(excludeIds);
 
-  const scored = catalog
-    .filter((m) => m.id !== target.id)
+  const filteredCandidates = catalog.filter((m) => m.id !== target.id && !excludeSet.has(m.id));
+  const candidatePool =
+    filteredCandidates.length >= 3
+      ? filteredCandidates
+      : catalog.filter((m) => m.id !== target.id);
+
+  const scored = candidatePool
     .map((m) => {
       let similarity = 0;
       if (m.tier === target.tier) similarity += 4;
@@ -32,7 +39,7 @@ export function buildSmartMovieChoices(
       similarity += sharedGenres * 3;
       if (m.decade === target.decade) similarity += 2;
       if (Math.abs(m.year - target.year) <= 5) similarity += 1;
-      // Deterministic tie-breaker so different movies get varied decoys
+      // Deterministic tie-breaker so different seeds get varied decoys
       const jitter = (hashString(`${m.id}:${seed}`) % 100) / 100;
       return { movie: m, rank: similarity + jitter };
     })
@@ -57,6 +64,8 @@ export function buildSmartMovieChoices(
 interface TvMultipleChoicePadProps {
   targetMovie: MovieEntry;
   lang: Language;
+  seedSuffix?: string;
+  excludeIds?: string[];
   eliminatedIds?: string[];
   disabled?: boolean;
   autoFocusFirst?: boolean;
@@ -68,6 +77,8 @@ const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 export function TvMultipleChoicePad({
   targetMovie,
   lang,
+  seedSuffix = 'tv4',
+  excludeIds = [],
   eliminatedIds = [],
   disabled = false,
   autoFocusFirst = false,
@@ -76,8 +87,8 @@ export function TvMultipleChoicePad({
   const firstBtnRef = useRef<HTMLButtonElement>(null);
 
   const choices = useMemo(
-    () => buildSmartMovieChoices(targetMovie, MOVIE_CATALOG, 'tv4'),
-    [targetMovie]
+    () => buildSmartMovieChoices(targetMovie, MOVIE_CATALOG, seedSuffix, excludeIds),
+    [targetMovie, seedSuffix, excludeIds]
   );
 
   useEffect(() => {

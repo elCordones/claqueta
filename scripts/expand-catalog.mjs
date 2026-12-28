@@ -5,16 +5,16 @@
  * and outputs JSON skeletons ready to curate and append to src/data/movies/.
  *
  * Usage:
- *   $env:VITE_TMDB_READ_TOKEN="your_token"
+ *   $env:TMDB_READ_TOKEN="your_token"
  *   node scripts/expand-catalog.mjs --pages 3 --out _privada/tmdb-candidates.json
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 
-const token = process.env.VITE_TMDB_READ_TOKEN || process.env.TMDB_READ_TOKEN;
+const token = process.env.TMDB_READ_TOKEN || process.env.TMDB_TOKEN || process.env.VITE_TMDB_READ_TOKEN;
 if (!token) {
-  console.error('❌ Falta la variable VITE_TMDB_READ_TOKEN (Read Access Token v4 o clau API v3 de TMDB).');
+  console.error('❌ Falta la variable TMDB_READ_TOKEN (Read Access Token v4 o clau API v3 de TMDB).');
   process.exit(1);
 }
 

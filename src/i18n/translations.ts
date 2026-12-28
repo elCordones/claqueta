@@ -50,6 +50,9 @@ export interface TranslationDict {
   navUnmute: string;
   navThemeDark: string;
   navThemeLight: string;
+  navMainAria: string;
+  tvRemoteHint: string;
+  navSwitchLangTitle: string;
   lobbyHeroTag: string;
   lobbyHeroDesc: string;
   lobbyTeamsTitle: string;
@@ -124,7 +127,20 @@ export interface TranslationDict {
   challengeCouchNoBtn: string;
   challengeReboundBanner: string;
   challengeReboundDesc: string;
+  challengeReboundOralBtn: string;
   challengeReboundSkip: string;
+  challengeTimeUpBadge: string;
+  timerPause: string;
+  timerResume: string;
+  timerSecondsAria: string;
+  tabooRefereeShow: string;
+  tabooRefereeHide: string;
+  inputModeChoices: string;
+  inputModeSearch: string;
+  posterMysteryAlt: string;
+  frameAlt: string;
+  blurMeterAria: string;
+  challengeCastLockedActor: string;
   challengeOneWordCount: string;
   challengeOneWordAdd: string;
   challengeFallbackPosterTag: string;
@@ -179,6 +195,8 @@ export interface TranslationDict {
   printLangLabel: string;
   printTierLabel: string;
   printAllTiers: string;
+  printShuffleBtn: string;
+  printLocalhostQrNote: string;
   footerLine2Prefix: string;
   footerLine2Mid: string;
   footerLine2Suffix: string;
@@ -201,6 +219,9 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     navUnmute: 'Activar sons',
     navThemeDark: 'Sala Fosca',
     navThemeLight: 'Matinée Clar',
+    navMainAria: 'Navegació principal',
+    tvRemoteHint: 'Comandament TV: ▲▼◄► + OK',
+    navSwitchLangTitle: 'Canviar idioma Català / Castellano',
     lobbyHeroTag: 'Festa · Família · TV & Tauleta',
     lobbyHeroDesc:
       'Endevina pel·lícules per torns amb Mímica, Tabú, Fotogrames (Framed), Expedient Screendle i Connexió d’Estrelles (Actorle).',
@@ -369,8 +390,21 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     challengeCouchYesBtn: 'L’hem encertat! ✅',
     challengeCouchNoBtn: 'Hem fallat ❌',
     challengeReboundBanner: '⚡ OPORTUNITAT DE REBOT!',
-    challengeReboundDesc: 'Algun altre equip sap quina pel·lícula és? Qui l’encerti s’emporta +2 punts!',
+    challengeReboundDesc: '1 únic intent! Algun altre equip sap quina pel·lícula és? Qui l’encerti s’emporta +{points} punts!',
+    challengeReboundOralBtn: 'Encertat oral (+{points} pts)',
     challengeReboundSkip: 'Ningú la sap — Revelar pel·lícula',
+    challengeTimeUpBadge: 'TEMPS!',
+    timerPause: 'Pausa',
+    timerResume: 'Reprendre',
+    timerSecondsAria: '{seconds} segons',
+    tabooRefereeShow: 'Mostrar les 5 paraules Tabú per a l’àrbitre',
+    tabooRefereeHide: 'Amagar paraules Tabú (àrbitre)',
+    inputModeChoices: '4 Opcions · màx. 3 pts',
+    inputModeSearch: 'Escriure títol · fins a 5 pts',
+    posterMysteryAlt: 'Cartell de la pel·lícula misteriosa',
+    frameAlt: 'Fotograma {n}',
+    blurMeterAria: 'Nivells d’enfocament',
+    challengeCastLockedActor: 'Intèrpret #{n} (bloquejat)',
     challengeOneWordCount: 'Paraules pista utilitzades',
     challengeOneWordAdd: 'Dir una altra paraula (-1 pt)',
     challengeFallbackPosterTag: 'Cartell Art-Déco (Mode Offline)',
@@ -431,6 +465,8 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     printLangLabel: 'Idioma d’impressió',
     printTierLabel: 'Nivell de pel·lícules',
     printAllTiers: 'Tots els nivells',
+    printShuffleBtn: 'Nou paquet aleatori',
+    printLocalhostQrNote: 'Mode local detectat: els QR impresos apunten automàticament a la web pública (elcordones.github.io/claqueta) perquè funcionin sempre en paper.',
     footerLine2Prefix: 'Llicència del codi: AGPL v3 · Contingut: ',
     footerLine2Mid: 'CC BY-SA 4.0',
     footerLine2Suffix: ' (Aquesta obra està sota llicència CC BY-SA 4.0)',
@@ -451,6 +487,9 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     navUnmute: 'Activar sonidos',
     navThemeDark: 'Sala Oscura',
     navThemeLight: 'Matinée Claro',
+    navMainAria: 'Navegación principal',
+    tvRemoteHint: 'Mando TV: ▲▼◄► + OK',
+    navSwitchLangTitle: 'Cambiar idioma Català / Castellano',
     lobbyHeroTag: 'Fiesta · Familia · TV & Tablet',
     lobbyHeroDesc:
       'Adivina películas por turnos con Mímica, Tabú, Fotogramas (Framed), Expediente Screendle y Conexión de Estrellas (Actorle).',
@@ -619,8 +658,21 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     challengeCouchYesBtn: '¡Hemos acertado! ✅',
     challengeCouchNoBtn: 'Hemos fallado ❌',
     challengeReboundBanner: '⚡ ¡OPORTUNIDAD DE REBOTE!',
-    challengeReboundDesc: '¿Algún otro equipo sabe qué película es? ¡Quien acierte se lleva +2 puntos!',
+    challengeReboundDesc: '¡1 único intento! ¿Algún otro equipo sabe qué película es? ¡Quien acierte se lleva +{points} puntos!',
+    challengeReboundOralBtn: 'Acertado oral (+{points} pts)',
     challengeReboundSkip: 'Nadie la sabe — Revelar película',
+    challengeTimeUpBadge: '¡TIEMPO!',
+    timerPause: 'Pausa',
+    timerResume: 'Reanudar',
+    timerSecondsAria: '{seconds} segundos',
+    tabooRefereeShow: 'Mostrar las 5 palabras Tabú para el árbitro',
+    tabooRefereeHide: 'Ocultar palabras Tabú (árbitro)',
+    inputModeChoices: '4 Opciones · máx. 3 pts',
+    inputModeSearch: 'Escribir título · hasta 5 pts',
+    posterMysteryAlt: 'Cartel de la película misteriosa',
+    frameAlt: 'Fotograma {n}',
+    blurMeterAria: 'Niveles de enfoque',
+    challengeCastLockedActor: 'Intérprete #{n} (bloqueado)',
     challengeOneWordCount: 'Palabras pista utilizadas',
     challengeOneWordAdd: 'Decir otra palabra (-1 pt)',
     challengeFallbackPosterTag: 'Cartel Art-Déco (Modo Offline)',
@@ -681,6 +733,8 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     printLangLabel: 'Idioma de impresión',
     printTierLabel: 'Nivel de películas',
     printAllTiers: 'Todos los niveles',
+    printShuffleBtn: 'Nuevo paquete aleatorio',
+    printLocalhostQrNote: 'Modo local detectado: los QR impresos apuntan automáticamente a la web pública (elcordones.github.io/claqueta) para que funcionen siempre en papel.',
     footerLine2Prefix: 'Licencia del código: AGPL v3 · Contenido: ',
     footerLine2Mid: 'CC BY-SA 4.0',
     footerLine2Suffix: ' (Esta obra está bajo licencia CC BY-SA 4.0)',

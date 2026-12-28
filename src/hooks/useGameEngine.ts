@@ -15,6 +15,7 @@ import { defaultSyncTransport } from '../services/syncTransport';
 
 const ACTIVE_MATCH_KEY = 'accio_active_match_v1';
 const SEEN_MOVIES_KEY = 'accio_seen_movies_v1';
+const MAX_SEEN_MOVIES = 300;
 
 export const TEAM_AVATARS = ['🎬', '🍿', '🏆', '🎞️', '🎭', '🌟', '📽️', '🎟️'];
 export const TEAM_COLORS = ['#E04F5F', '#2E9CCA', '#3BB273', '#E6B949', '#E69A28', '#C956B5', '#5C85D6', '#45B8AC'];
@@ -74,11 +75,25 @@ export function getSeenMoviesHistory(): string[] {
   }
 }
 
+export function saveSeenMoviesHistory(movieIds: string[]): void {
+  try {
+    const deduped: string[] = [];
+    for (const id of movieIds) {
+      if (typeof id === 'string' && id && !deduped.includes(id)) {
+        deduped.push(id);
+      }
+    }
+    localStorage.setItem(SEEN_MOVIES_KEY, JSON.stringify(deduped.slice(-MAX_SEEN_MOVIES)));
+  } catch {
+    // Ignore
+  }
+}
+
 export function addSeenMovie(movieId: string): void {
   try {
     const prev = getSeenMoviesHistory();
     if (!prev.includes(movieId)) {
-      localStorage.setItem(SEEN_MOVIES_KEY, JSON.stringify([...prev.slice(-220), movieId]));
+      localStorage.setItem(SEEN_MOVIES_KEY, JSON.stringify([...prev.slice(-(MAX_SEEN_MOVIES - 1)), movieId]));
     }
   } catch {
     // Ignore
@@ -93,15 +108,50 @@ export function clearSeenMoviesHistory(): void {
   }
 }
 
+export function makeChoiceSeed(turnNumber: number, rng: () => number = Math.random): string {
+  return `${turnNumber}-${Math.floor(rng() * 1_000_000)}`;
+}
+
+/**
+ * Selects the next movie from `effectivePool` without losing seen-movie history from other pools.
+ * When `effectivePool` itself is exhausted, resets only IDs belonging to `effectivePool` while
+ * guarding the most recently played movies so the just-played film never immediately repeats.
+ */
+export function selectNextMovieForPool(
+  effectivePool: MovieEntry[],
+  usedIds: string[],
+  rng: () => number = Math.random
+): { movie: MovieEntry; nextUsedIds: string[] } {
+  const poolIds = new Set(effectivePool.map((m) => m.id));
+  const unseen = effectivePool.filter((m) => !usedIds.includes(m.id));
+
+  if (unseen.length > 0) {
+    const idx = Math.floor(rng() * unseen.length);
+    const movie = unseen[idx] ?? effectivePool[0];
+    const nextUsedIds = usedIds.includes(movie.id) ? [...usedIds] : [...usedIds, movie.id];
+    return { movie, nextUsedIds };
+  }
+
+  const otherPoolIds = usedIds.filter((id) => !poolIds.has(id));
+  const seenInThisPool = usedIds.filter((id) => poolIds.has(id));
+  const guardCount = Math.min(3, Math.max(0, effectivePool.length - 1));
+  const recentGuard = new Set(seenInThisPool.slice(-guardCount));
+  const candidates = effectivePool.filter((m) => !recentGuard.has(m.id));
+  const source = candidates.length > 0 ? candidates : effectivePool;
+  const idx = Math.floor(rng() * source.length);
+  const movie = source[idx] ?? effectivePool[0];
+  return {
+    movie,
+    nextUsedIds: [...otherPoolIds, movie.id],
+  };
+}
+
 export function pickNextMovie(
   pool: MovieEntry[],
   usedIds: string[],
   rng: () => number = Math.random
 ): MovieEntry {
-  const unseen = pool.filter((m) => !usedIds.includes(m.id));
-  const source = unseen.length > 0 ? unseen : pool;
-  const idx = Math.floor(rng() * source.length);
-  return source[idx] ?? pool[0];
+  return selectNextMovieForPool(pool, usedIds, rng).movie;
 }
 
 export function pickCategoryForTeam(
@@ -172,7 +222,8 @@ export function startNewMatchState(
     };
   }
 
-  const movie = pickNextMovie(pool.length > 0 ? pool : catalog, priorSeenIds, rng);
+  const effectivePool = pool.length > 0 ? pool : catalog;
+  const { movie, nextUsedIds } = selectNextMovieForPool(effectivePool, priorSeenIds, rng);
   const { category, isGrandFinale } = pickCategoryForTeam(config, teams[0], 1, rng);
   const submode = pickSubmodeForCategory(category, rng);
 
@@ -183,7 +234,7 @@ export function startNewMatchState(
     activeTeamIndex: 0,
     roundNumber: 1,
     turnNumber: 1,
-    usedMovieIds: [...priorSeenIds, movie.id],
+    usedMovieIds: nextUsedIds,
     activeTurn: {
       turnNumber: 1,
       roundNumber: 1,
@@ -193,6 +244,7 @@ export function startNewMatchState(
       movie,
       isGrandFinale,
       pointsMultiplier: 1,
+      choiceSeed: makeChoiceSeed(1, rng),
     },
     winnerTeamId: null,
   };
@@ -206,7 +258,7 @@ export function resolveTurnState(state: MatchState, outcome: TurnOutcome): Match
 
   const { activeTurn } = state;
   const activeTeam = state.teams[activeTurn.teamIndex];
-  let fastest = state.fastestWinMovie;
+  let bestWin = state.bestWinMovie;
 
   const updatedTeams = state.teams.map((team) => {
     if (outcome.won && outcome.winnerTeamId === team.id) {
@@ -216,8 +268,8 @@ export function resolveTurnState(state: MatchState, outcome: TurnOutcome): Match
       if (!outcome.wasRebound && outcome.awardedOscar) {
         updatedOscars[outcome.awardedOscar] = true;
       }
-      if (!fastest || gained > fastest.points) {
-        fastest = {
+      if (!bestWin || gained > bestWin.points) {
+        bestWin = {
           title: activeTurn.movie.title.ca,
           teamName: team.name,
           points: gained,
@@ -260,7 +312,7 @@ export function resolveTurnState(state: MatchState, outcome: TurnOutcome): Match
       outcome,
     },
     winnerTeamId,
-    fastestWinMovie: fastest,
+    bestWinMovie: bestWin,
   };
 }
 
@@ -313,15 +365,10 @@ export function advanceFromResolutionState(
     genres: state.config.genres,
   });
   const effectivePool = pool.length > 0 ? pool : catalog;
-  const movie = pickNextMovie(effectivePool, state.usedMovieIds, rng);
+  const { movie, nextUsedIds } = selectNextMovieForPool(effectivePool, state.usedMovieIds, rng);
   const nextTeam = state.teams[nextTeamIndex];
   const { category, isGrandFinale } = pickCategoryForTeam(state.config, nextTeam, nextTurnNum, rng);
   const submode = pickSubmodeForCategory(category, rng);
-
-  const nextUsed =
-    state.usedMovieIds.length >= effectivePool.length
-      ? [movie.id]
-      : [...state.usedMovieIds, movie.id];
 
   const activeTurn: ActiveTurn = {
     turnNumber: nextTurnNum,
@@ -332,6 +379,7 @@ export function advanceFromResolutionState(
     movie,
     isGrandFinale,
     pointsMultiplier: 1,
+    choiceSeed: makeChoiceSeed(nextTurnNum, rng),
   };
 
   return {
@@ -340,7 +388,7 @@ export function advanceFromResolutionState(
     activeTeamIndex: nextTeamIndex,
     roundNumber: nextRound,
     turnNumber: nextTurnNum,
-    usedMovieIds: nextUsed,
+    usedMovieIds: nextUsedIds,
     activeTurn,
   };
 }
@@ -349,9 +397,15 @@ export function loadSavedMatch(): MatchState | null {
   try {
     const raw = localStorage.getItem(ACTIVE_MATCH_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as MatchState;
+    const parsed = JSON.parse(raw) as MatchState & {
+      fastestWinMovie?: { title: string; teamName: string; points: number };
+    };
     if (!parsed || !parsed.teams || parsed.phase === 'lobby' || parsed.phase === 'victory') {
       return null;
+    }
+    if (!parsed.bestWinMovie && parsed.fastestWinMovie) {
+      parsed.bestWinMovie = parsed.fastestWinMovie;
+      delete parsed.fastestWinMovie;
     }
     return parsed;
   } catch {
@@ -379,11 +433,17 @@ export function useGameEngine() {
     }
   }, [match]);
 
+  // Sync seen-movies history cleanly in an effect (StrictMode-safe, no side effects inside setMatch updaters)
+  const activeMovieId = match?.activeTurn?.movie.id;
+  useEffect(() => {
+    if (!match || !activeMovieId) return;
+    saveSeenMoviesHistory(match.usedMovieIds);
+  }, [activeMovieId, match?.usedMovieIds]);
+
   const startMatch = useCallback(
     (config: GameConfig, teamDrafts: Array<{ name: string; avatar?: string }>) => {
       const seen = getSeenMoviesHistory();
       const next = startNewMatchState(config, teamDrafts, MOVIE_CATALOG, seen);
-      if (next.activeTurn?.movie) addSeenMovie(next.activeTurn.movie.id);
       setMatch(next);
       setSavedMatch(null);
     },
@@ -415,16 +475,16 @@ export function useGameEngine() {
         genres: prev.config.genres,
       });
       const effectivePool = pool.length > 0 ? pool : MOVIE_CATALOG;
-      const movie = pickNextMovie(effectivePool, prev.usedMovieIds);
-      addSeenMovie(movie.id);
+      const { movie, nextUsedIds } = selectNextMovieForPool(effectivePool, prev.usedMovieIds);
       const submode = pickSubmodeForCategory(category);
       const activeTeam = prev.teams[prev.activeTeamIndex];
-      const allOscarsWon = prev.config.categories.every((c) => activeTeam.oscars[c]);
+      const enabledCats = prev.config.categories.length > 0 ? prev.config.categories : CATEGORY_ORDER;
+      const allOscarsWon = enabledCats.every((c) => activeTeam.oscars[c]);
 
       return {
         ...prev,
         phase: 'turn_intro',
-        usedMovieIds: [...prev.usedMovieIds, movie.id],
+        usedMovieIds: nextUsedIds,
         activeTurn: {
           turnNumber: prev.turnNumber,
           roundNumber: prev.roundNumber,
@@ -434,6 +494,7 @@ export function useGameEngine() {
           movie,
           isGrandFinale: allOscarsWon,
           pointsMultiplier: 1,
+          choiceSeed: makeChoiceSeed(prev.turnNumber),
         },
       };
     });
@@ -489,8 +550,7 @@ export function useGameEngine() {
         genres: prev.config.genres,
       });
       const effectivePool = pool.length > 0 ? pool : MOVIE_CATALOG;
-      const newMovie = pickNextMovie(effectivePool, prev.usedMovieIds);
-      addSeenMovie(newMovie.id);
+      const { movie: newMovie, nextUsedIds } = selectNextMovieForPool(effectivePool, prev.usedMovieIds);
 
       const updatedTeams = prev.teams.map((t, idx) =>
         idx === prev.activeTurn!.teamIndex ? { ...t, reelSwapsLeft: t.reelSwapsLeft - 1 } : t
@@ -499,16 +559,18 @@ export function useGameEngine() {
       return {
         ...prev,
         teams: updatedTeams,
-        usedMovieIds: [...prev.usedMovieIds, newMovie.id],
+        usedMovieIds: nextUsedIds,
         activeTurn: {
           ...prev.activeTurn,
           movie: newMovie,
+          choiceSeed: makeChoiceSeed(prev.activeTurn.turnNumber),
+          eliminatedMovieIds: [],
         },
       };
     });
   }, []);
 
-  const enterRebound = useCallback(() => {
+  const enterRebound = useCallback((eliminatedMovieIds?: string[]) => {
     setMatch((prev) => {
       if (!prev || !prev.activeTurn) return prev;
       if (!prev.config.enableRebound || prev.teams.length < 2) {
@@ -521,7 +583,14 @@ export function useGameEngine() {
           reason: 'timeout',
         });
       }
-      return { ...prev, phase: 'rebound' };
+      return {
+        ...prev,
+        phase: 'rebound',
+        activeTurn: {
+          ...prev.activeTurn,
+          eliminatedMovieIds: eliminatedMovieIds ?? prev.activeTurn.eliminatedMovieIds,
+        },
+      };
     });
   }, []);
 
@@ -532,9 +601,7 @@ export function useGameEngine() {
   const nextTurn = useCallback(() => {
     setMatch((prev) => {
       if (!prev) return prev;
-      const next = advanceFromResolutionState(prev, MOVIE_CATALOG);
-      if (next.activeTurn?.movie) addSeenMovie(next.activeTurn.movie.id);
-      return next;
+      return advanceFromResolutionState(prev, MOVIE_CATALOG);
     });
   }, []);
 
@@ -543,9 +610,7 @@ export function useGameEngine() {
       if (!prev) return prev;
       const seen = getSeenMoviesHistory();
       const drafts = prev.teams.map((t) => ({ name: t.name, avatar: t.avatar }));
-      const next = startNewMatchState(prev.config, drafts, MOVIE_CATALOG, seen);
-      if (next.activeTurn?.movie) addSeenMovie(next.activeTurn.movie.id);
-      return next;
+      return startNewMatchState(prev.config, drafts, MOVIE_CATALOG, seen);
     });
   }, []);
 

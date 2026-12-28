@@ -81,15 +81,39 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
-function isTextEntryElement(el: Element | null): boolean {
-  if (!el) return false;
-  const tag = el.tagName.toUpperCase();
-  if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
-  if (tag === 'INPUT') {
-    const type = (el as HTMLInputElement).type.toLowerCase();
-    return type !== 'checkbox' && type !== 'radio' && type !== 'button' && type !== 'submit';
+/**
+ * Determines whether Smart TV D-Pad arrows should move focus spatially out of the current element.
+ * - Text/search/url/password inputs allow Up/Down escape unless an autocomplete listbox is open,
+ *   while keeping Left/Right for native text cursor editing.
+ * - <select> allows Left/Right escape in TV mode while keeping Up/Down for option selection.
+ * - <textarea> keeps all arrow keys native.
+ */
+export function shouldHandleSpatialArrow(
+  active: Element | null,
+  direction: SpatialDirection,
+  tvMode: boolean
+): boolean {
+  if (!tvMode) return false;
+  if (!active) return true;
+  const tag = active.tagName.toUpperCase();
+  if (tag === 'TEXTAREA') return false;
+  if (tag === 'SELECT') {
+    return direction === 'left' || direction === 'right';
   }
-  return false;
+  if (tag === 'INPUT') {
+    const type = (active as HTMLInputElement).type.toLowerCase();
+    if (type === 'checkbox' || type === 'radio' || type === 'button' || type === 'submit') {
+      return true;
+    }
+    if (direction === 'left' || direction === 'right') {
+      return false;
+    }
+    const hasOpenAutocomplete = Boolean(
+      active.closest('.autocomplete-wrap')?.querySelector('.autocomplete-list')
+    );
+    return !hasOpenAutocomplete;
+  }
+  return true;
 }
 
 function getActiveScopeRoot(): HTMLElement {
@@ -165,11 +189,7 @@ export function useTvSpatialNav(tvMode: boolean, phaseKey: string): void {
       const direction = keyToDirection(e.key);
       if (!direction) return;
 
-      // Never hijack arrows while typing inside a text/search input or <select>
-      if (isTextEntryElement(active)) return;
-
-      // In non-TV mode, still let arrows work if user focuses checkboxes/buttons, OR strictly enable in TV mode
-      if (!tvMode) return;
+      if (!shouldHandleSpatialArrow(active, direction, tvMode)) return;
 
       const root = getActiveScopeRoot();
       const focusables = getVisibleFocusableElements(root);

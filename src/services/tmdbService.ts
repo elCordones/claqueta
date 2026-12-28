@@ -18,8 +18,7 @@ export function getSavedTmdbToken(): string {
   } catch {
     // Ignore storage errors
   }
-  const envToken = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_TMDB_READ_TOKEN;
-  return envToken?.trim() ?? '';
+  return '';
 }
 
 export function saveTmdbToken(token: string): void {
@@ -73,6 +72,8 @@ function writeLocalCache(bundle: TMDBMediaBundle): void {
   }
 }
 
+const TMDB_TIMEOUT_MS = 6000;
+
 async function tmdbRequest<T>(endpoint: string, token: string): Promise<T> {
   const isV4Bearer = token.length > 40;
   const sep = endpoint.includes('?') ? '&' : '?';
@@ -82,11 +83,17 @@ async function tmdbRequest<T>(endpoint: string, token: string): Promise<T> {
   const headers: Record<string, string> = { accept: 'application/json' };
   if (isV4Bearer) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(url, { headers });
-  if (!res.ok) {
-    throw new Error(`TMDB HTTP ${res.status}`);
+  const controller = new AbortController();
+  const timeoutId = globalThis.setTimeout(() => controller.abort(), TMDB_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { headers, signal: controller.signal });
+    if (!res.ok) {
+      throw new Error(`TMDB HTTP ${res.status}`);
+    }
+    return (await res.json()) as T;
+  } finally {
+    globalThis.clearTimeout(timeoutId);
   }
-  return res.json() as Promise<T>;
 }
 
 interface TmdbImagesResponse {

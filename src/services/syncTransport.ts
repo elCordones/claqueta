@@ -21,6 +21,7 @@ export interface GameSyncTransport {
 
 const CHANNEL_NAME = 'accio_sync_v1';
 const LAN_HOST_STORAGE_KEY = 'accio_lan_base_url_v1';
+export const PUBLIC_CLAQUETA_URL = 'https://elcordones.github.io/claqueta/';
 
 export function getSavedQrBaseUrl(): string {
   try {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Check, Eye, EyeOff, Pause, Play, X } from 'lucide-react';
 import { ActiveTurn, Language, Team, TurnOutcome } from '../../types/game';
 import { TRANSLATIONS } from '../../i18n/translations';
@@ -32,6 +32,7 @@ export function CensoredScriptChallenge({
   const [running, setRunning] = useState(true);
   const [wordsUsed, setWordsUsed] = useState(1);
   const [showWatcherTaboo, setShowWatcherTaboo] = useState(false);
+  const failBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setSecondsLeft(effectiveDuration);
@@ -45,6 +46,7 @@ export function CensoredScriptChallenge({
     if (secondsLeft <= 0) {
       sfx.playTimeUp();
       setRunning(false);
+      failBtnRef.current?.focus();
       return;
     }
     const id = window.setTimeout(() => {
@@ -77,14 +79,35 @@ export function CensoredScriptChallenge({
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-4)' }}>
-        <div className={`reel-timer ${secondsLeft <= 10 ? 'is-urgent' : ''}`} aria-live="off">
+        <div
+          className={`reel-timer ${secondsLeft <= 10 ? 'is-urgent' : ''}`}
+          aria-live="off"
+          aria-label={t.timerSecondsAria.replace('{seconds}', String(secondsLeft))}
+        >
           {secondsLeft}
         </div>
+
+        {secondsLeft === 0 && (
+          <div
+            role="status"
+            style={{
+              padding: '0.45rem 1.15rem',
+              borderRadius: 'var(--radius-pill)',
+              background: 'var(--accent-danger-soft)',
+              border: '1px solid var(--accent-danger)',
+              color: 'var(--accent-danger)',
+              fontWeight: 800,
+              letterSpacing: '0.08em',
+            }}
+          >
+            ⏰ {t.challengeTimeUpBadge}
+          </div>
+        )}
 
         <div className="row-wrap" style={{ justifyContent: 'center' }}>
           <button type="button" className="btn" onClick={() => setRunning((r) => !r)}>
             {running ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-            {running ? 'Pausa' : lang === 'ca' ? 'Reprendre' : 'Reanudar'}
+            {running ? t.timerPause : t.timerResume}
           </button>
 
           <ReelSwapButton left={team.reelSwapsLeft} lang={lang} onSwap={onSwapReel} />
@@ -119,13 +142,7 @@ export function CensoredScriptChallenge({
             onClick={() => setShowWatcherTaboo((s) => !s)}
           >
             {showWatcherTaboo ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-            {showWatcherTaboo
-              ? lang === 'ca'
-                ? 'Amagar paraules Tabú (àrbitre)'
-                : 'Ocultar palabras Tabú (árbitro)'
-              : lang === 'ca'
-                ? 'Mostrar les 5 paraules Tabú per a l’àrbitre'
-                : 'Mostrar las 5 palabras Tabú para el árbitro'}
+            {showWatcherTaboo ? t.tabooRefereeHide : t.tabooRefereeShow}
           </button>
 
           {showWatcherTaboo && (
@@ -184,6 +201,7 @@ export function CensoredScriptChallenge({
         )}
 
         <button
+          ref={failBtnRef}
           type="button"
           className="btn btn-lg"
           onClick={() => {

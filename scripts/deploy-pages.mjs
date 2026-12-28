@@ -9,18 +9,20 @@ const SCREENSHOTS_SRC = path.join(ROOT, 'docs', 'screenshots');
 const SCREENSHOTS_DEST = path.join(DIST, 'docs', 'screenshots');
 const REPO_URL = 'https://github.com/elCordones/claqueta.git';
 
-function readLocalEnvToken() {
-  if (!fs.existsSync(ENV_FILE)) return '';
+function readLocalEnvTokens() {
+  if (!fs.existsSync(ENV_FILE)) return [];
+  const tokens = [];
   const content = fs.readFileSync(ENV_FILE, 'utf8');
   for (const line of content.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith('#')) continue;
-    const match = trimmed.match(/^VITE_TMDB_READ_TOKEN\s*=\s*(.*)$/);
+    const match = trimmed.match(/^(?:VITE_TMDB_READ_TOKEN|TMDB_READ_TOKEN|TMDB_TOKEN)\s*=\s*(.*)$/);
     if (match) {
-      return match[1].trim().replace(/^['"]|['"]$/g, '');
+      const value = match[1].trim().replace(/^['"]|['"]$/g, '');
+      if (value && value.length >= 8) tokens.push(value);
     }
   }
-  return '';
+  return tokens;
 }
 
 function walkFiles(dir) {
@@ -37,8 +39,8 @@ function walkFiles(dir) {
   return results;
 }
 
-const localToken = readLocalEnvToken();
-const cleanEnv = { ...process.env, VITE_TMDB_READ_TOKEN: '' };
+const localTokens = readLocalEnvTokens();
+const cleanEnv = { ...process.env, VITE_TMDB_READ_TOKEN: '', TMDB_READ_TOKEN: '', TMDB_TOKEN: '' };
 
 console.log('1/5 Type-checking and building production bundle (without local TMDB secret)...');
 execSync('npx tsc --noEmit', { cwd: ROOT, env: cleanEnv, stdio: 'inherit' });
@@ -52,14 +54,16 @@ if (fs.existsSync(SCREENSHOTS_SRC)) {
 fs.writeFileSync(path.join(DIST, '.nojekyll'), '');
 
 console.log('3/5 Auditing dist/ to ensure zero secret leakage...');
-if (localToken && localToken.length >= 8) {
+if (localTokens.length > 0) {
   const textExts = new Set(['.html', '.js', '.css', '.json', '.svg', '.txt']);
   for (const file of walkFiles(DIST)) {
     if (!textExts.has(path.extname(file).toLowerCase())) continue;
     const text = fs.readFileSync(file, 'utf8');
-    if (text.includes(localToken)) {
-      console.error(`ABORTED: Local TMDB token leaked into ${path.relative(ROOT, file)}!`);
-      process.exit(1);
+    for (const token of localTokens) {
+      if (text.includes(token)) {
+        console.error(`ABORTED: Local TMDB token leaked into ${path.relative(ROOT, file)}!`);
+        process.exit(1);
+      }
     }
   }
 }

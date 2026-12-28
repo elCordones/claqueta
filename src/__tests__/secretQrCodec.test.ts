@@ -39,4 +39,21 @@ describe('Secret QR Card Codec', () => {
     expect(extractSecretFromHash('#other=123')).toBeNull();
     expect(decodeSecretPayload('not-valid-!!!')).toBeNull();
   });
+
+  it('handles malformed percent-encoding and rejects tampered payloads without throwing (#5)', () => {
+    expect(() => extractSecretFromHash('#secret=%E0')).not.toThrow();
+    expect(extractSecretFromHash('#secret=%E0')).toBeNull();
+
+    const badSubmodeToken = encodeSecretPayload({
+      ...sample,
+      submode: 'nonexistent_mode' as SecretCardPayload['submode'],
+    });
+    expect(decodeSecretPayload(badSubmodeToken)).toBeNull();
+
+    const badTabooToken = encodeSecretPayload({
+      ...sample,
+      tabooCa: 'not-an-array' as unknown as string[],
+    });
+    expect(decodeSecretPayload(badTabooToken)).toBeNull();
+  });
 });

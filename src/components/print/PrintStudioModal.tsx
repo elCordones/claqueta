@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { Printer, X } from 'lucide-react';
+import { Printer, Shuffle, X } from 'lucide-react';
 import { ChallengeCategory, DifficultyTier, Language, MovieEntry, SecretCardPayload } from '../../types/game';
 import { CATEGORY_ICONS, CATEGORY_ORDER, TRANSLATIONS } from '../../i18n/translations';
 import { buildFullDirectorDeck } from '../../data/directorCards';
 import { MOVIE_CATALOG } from '../../data/movies';
-import { defaultSyncTransport } from '../../services/syncTransport';
+import { defaultSyncTransport, getSavedQrBaseUrl, PUBLIC_CLAQUETA_URL } from '../../services/syncTransport';
 
 interface PrintStudioModalProps {
   open: boolean;
@@ -30,6 +30,19 @@ function chunk<T>(arr: T[], size: number): T[][] {
   return out;
 }
 
+function shuffleWithSeed<T>(items: T[], seed: number): T[] {
+  const copy = [...items];
+  let s = seed >>> 0 || 1;
+  for (let i = copy.length - 1; i > 0; i--) {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    const j = s % (i + 1);
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
 export function PrintStudioModal({ open, initialLang, onClose }: PrintStudioModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<'director' | 'movies' | 'board'>('director');
@@ -37,9 +50,15 @@ export function PrintStudioModal({ open, initialLang, onClose }: PrintStudioModa
   const [tierFilter, setTierFilter] = useState<'all' | DifficultyTier>('all');
   const [packSize, setPackSize] = useState<number>(16);
   const [includeQr, setIncludeQr] = useState<boolean>(true);
+  const [shuffleSeed, setShuffleSeed] = useState<number>(() => Math.floor(Math.random() * 1_000_000) + 1);
   const [qrMap, setQrMap] = useState<Record<string, string>>({});
 
   const t = TRANSLATIONS[printLang];
+  const isLocalOrigin =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  const savedQrBase = getSavedQrBaseUrl();
+  const printQrOverrideUrl = isLocalOrigin && !savedQrBase ? PUBLIC_CLAQUETA_URL : undefined;
 
   useEffect(() => {
     setPrintLang(initialLang);
@@ -59,8 +78,8 @@ export function PrintStudioModal({ open, initialLang, onClose }: PrintStudioModa
       tierFilter === 'all'
         ? MOVIE_CATALOG
         : MOVIE_CATALOG.filter((m) => m.tier === tierFilter);
-    return list.slice(0, packSize);
-  }, [tierFilter, packSize]);
+    return shuffleWithSeed(list, shuffleSeed).slice(0, packSize);
+  }, [tierFilter, packSize, shuffleSeed]);
 
   const movieSheets = useMemo(() => chunk(selectedMovies, 8), [selectedMovies]);
 
@@ -89,7 +108,7 @@ export function PrintStudioModal({ open, initialLang, onClose }: PrintStudioModa
           quoteEs: movie.clueQuoteOrSoundtrack.es,
           durationSec: 75,
         };
-        const url = defaultSyncTransport.buildSecretCardUrl(payload);
+        const url = defaultSyncTransport.buildSecretCardUrl(payload, printQrOverrideUrl);
         try {
           next[movie.id] = await QRCode.toDataURL(url, { width: 120, margin: 1 });
         } catch {
@@ -103,7 +122,7 @@ export function PrintStudioModal({ open, initialLang, onClose }: PrintStudioModa
     return () => {
       cancelled = true;
     };
-  }, [open, tab, includeQr, selectedMovies, printLang]);
+  }, [open, tab, includeQr, selectedMovies, printLang, printQrOverrideUrl]);
 
   // 30-cell physical board track split across 2 joinable A4 pages (1..15 and 16..30)
   const boardCells = useMemo(() => {
@@ -237,7 +256,30 @@ export function PrintStudioModal({ open, initialLang, onClose }: PrintStudioModa
                 />
                 📱 {t.printIncludeQr}
               </label>
+
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setShuffleSeed((s) => s + Math.floor(Math.random() * 997) + 1)}
+              >
+                <Shuffle size={15} aria-hidden="true" />
+                {t.printShuffleBtn}
+              </button>
             </div>
+          )}
+
+          {tab === 'movies' && includeQr && printQrOverrideUrl && (
+            <p
+              className="text-secondary"
+              style={{
+                fontSize: '0.82rem',
+                padding: '0.45rem 0.7rem',
+                borderRadius: 'var(--radius-sm)',
+                background: 'var(--accent-gold-soft)',
+              }}
+            >
+              ℹ️ {t.printLocalhostQrNote}
+            </p>
           )}
         </div>
 
