@@ -133,9 +133,9 @@
     --shadow-gold: 0 0 0 1px rgba(165, 119, 18, 0.28), 0 10px 26px rgba(34, 22, 12, 0.11);
   }
 
-  /* TV Display Mode — Couch-distance Legibility (3m+) */
+  /* TV Display Mode — Fluid 16:9 Couch-distance Scale (fits 960×540, 1280×720 & 1920×1080) */
   [data-display='tv'] {
-    --base-font-size: 20px;
-    --container-max: 1460px;
+    --base-font-size: clamp(13.5px, min(1.3vw, 2.05dvh), 19.5px);
+    --container-max: min(96vw, 1520px);
   }
 }

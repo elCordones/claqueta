@@ -41,10 +41,7 @@ export function GalaVictoryScreen({
   }, []);
 
   return (
-    <section
-      className="cinema-card cinema-card-gold stack-lg text-center"
-      style={{ maxInlineSize: '860px', marginInline: 'auto', padding: 'var(--space-6)' }}
-    >
+    <section className="cinema-card cinema-card-gold stack-lg text-center victory-card">
       <div className="stack-sm">
         <span className="text-gold" style={{ fontWeight: 800, letterSpacing: '0.16em' }}>
           ★ {t.victorySubtitle} ★

@@ -61,8 +61,8 @@ export function CensoredScriptChallenge({
 
   return (
     <section
-      className="cinema-card stack-lg text-center"
-      style={{ maxInlineSize: '780px', marginInline: 'auto' }}
+      className="cinema-card stack-md"
+      style={{ maxInlineSize: '980px', marginInline: 'auto' }}
     >
       <div className="row-between">
         <span className="cat-badge cat-censored">✂️ {t.submodes[turn.submode].name}</span>
@@ -72,146 +72,140 @@ export function CensoredScriptChallenge({
         </span>
       </div>
 
-      <p className="text-secondary">{t.submodes[turn.submode].instruction}</p>
+      <div className="challenge-split" style={{ alignItems: 'center' }}>
+        <div className="stack-md">
+          <p className="text-secondary">{t.submodes[turn.submode].instruction}</p>
+          <ChallengeHelpStrip submode={turn.submode} lang={lang} />
 
-      <div style={{ textAlign: 'start' }}>
-        <ChallengeHelpStrip submode={turn.submode} lang={lang} />
-      </div>
+          {isOneWord ? (
+            <div className="envelope-card text-center">
+              <span className="text-muted" style={{ fontWeight: 700 }}>
+                {t.challengeOneWordCount}
+              </span>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '2.4rem', color: 'var(--accent-gold)' }}>
+                {wordsUsed} / 5
+              </div>
+              <button
+                type="button"
+                className="btn"
+                disabled={wordsUsed >= 5}
+                onClick={() => {
+                  sfx.playCountdownTick();
+                  setWordsUsed((w) => Math.min(5, w + 1));
+                }}
+              >
+                {t.challengeOneWordAdd}
+              </button>
+            </div>
+          ) : (
+            <div className="stack-sm">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => setShowWatcherTaboo((s) => !s)}
+              >
+                {showWatcherTaboo ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                {showWatcherTaboo ? t.tabooRefereeHide : t.tabooRefereeShow}
+              </button>
 
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-4)' }}>
-        <div
-          className={`reel-timer ${secondsLeft <= 10 ? 'is-urgent' : ''}`}
-          aria-live="off"
-          aria-label={t.timerSecondsAria.replace('{seconds}', String(secondsLeft))}
-        >
-          {secondsLeft}
-        </div>
-
-        {secondsLeft === 0 && (
-          <div
-            role="status"
-            style={{
-              padding: '0.45rem 1.15rem',
-              borderRadius: 'var(--radius-pill)',
-              background: 'var(--accent-danger-soft)',
-              border: '1px solid var(--accent-danger)',
-              color: 'var(--accent-danger)',
-              fontWeight: 800,
-              letterSpacing: '0.08em',
-            }}
-          >
-            ⏰ {t.challengeTimeUpBadge}
-          </div>
-        )}
-
-        <div className="row-wrap" style={{ justifyContent: 'center' }}>
-          <button type="button" className="btn" onClick={() => setRunning((r) => !r)}>
-            {running ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-            {running ? t.timerPause : t.timerResume}
-          </button>
-
-          <ReelSwapButton left={team.reelSwapsLeft} lang={lang} onSwap={onSwapReel} />
-        </div>
-      </div>
-
-      {isOneWord ? (
-        <div className="envelope-card" style={{ maxInlineSize: '460px', marginInline: 'auto', inlineSize: '100%' }}>
-          <span className="text-muted" style={{ fontWeight: 700 }}>
-            {t.challengeOneWordCount}
-          </span>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '2.6rem', color: 'var(--accent-gold)' }}>
-            {wordsUsed} / 5
-          </div>
-          <button
-            type="button"
-            className="btn"
-            disabled={wordsUsed >= 5}
-            onClick={() => {
-              sfx.playCountdownTick();
-              setWordsUsed((w) => Math.min(5, w + 1));
-            }}
-          >
-            {t.challengeOneWordAdd}
-          </button>
-        </div>
-      ) : (
-        <div className="stack-sm" style={{ maxInlineSize: '500px', marginInline: 'auto', inlineSize: '100%' }}>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => setShowWatcherTaboo((s) => !s)}
-          >
-            {showWatcherTaboo ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-            {showWatcherTaboo ? t.tabooRefereeHide : t.tabooRefereeShow}
-          </button>
-
-          {showWatcherTaboo && (
-            <ul className="taboo-list">
-              {tabooWords.map((w) => (
-                <li key={w} className="taboo-item">
-                  🚫 {w}
-                </li>
-              ))}
-            </ul>
+              {showWatcherTaboo && (
+                <ul className="taboo-list">
+                  {tabooWords.map((w) => (
+                    <li key={w} className="taboo-item">
+                      🚫 {w}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
         </div>
-      )}
 
-      <div
-        className="row-wrap"
-        style={{
-          justifyContent: 'center',
-          paddingBlockStart: 'var(--space-4)',
-          borderBlockStart: '1px solid var(--border-subtle)',
-        }}
-      >
-        <button
-          type="button"
-          className="btn btn-success btn-xl"
-          data-tv-autofocus="true"
-          onClick={() => {
-            sfx.playSuccessFanfare();
-            onWin({
-              won: true,
-              winnerTeamId: team.id,
-              pointsAwarded: pointsValue,
-              awardedOscar: turn.category,
-              wasRebound: false,
-              wasFinaleWin: turn.isGrandFinale,
-              reason: 'guessed',
-            });
-          }}
-        >
-          <Check size={24} aria-hidden="true" />
-          {t.challengeWinBtn}
-        </button>
-
-        {!isOneWord && (
-          <button
-            type="button"
-            className="btn btn-danger btn-lg"
-            onClick={() => {
-              sfx.playTabooAlarm();
-              onFail('taboo_fault');
-            }}
+        <div className="stack-md" style={{ alignItems: 'center', textAlign: 'center' }}>
+          <div
+            className={`reel-timer ${secondsLeft <= 10 ? 'is-urgent' : ''}`}
+            aria-live="off"
+            aria-label={t.timerSecondsAria.replace('{seconds}', String(secondsLeft))}
           >
-            <AlertTriangle size={20} aria-hidden="true" />
-            {t.challengeTabooFaultBtn}
-          </button>
-        )}
+            {secondsLeft}
+          </div>
 
-        <button
-          ref={failBtnRef}
-          type="button"
-          className="btn btn-lg"
-          onClick={() => {
-            sfx.playTimeUp();
-            onFail('timeout');
-          }}
-        >
-          <X size={20} aria-hidden="true" />
-          {t.challengeFailBtn}
-        </button>
+          {secondsLeft === 0 && (
+            <div
+              role="status"
+              style={{
+                padding: '0.45rem 1.15rem',
+                borderRadius: 'var(--radius-pill)',
+                background: 'var(--accent-danger-soft)',
+                border: '1px solid var(--accent-danger)',
+                color: 'var(--accent-danger)',
+                fontWeight: 800,
+                letterSpacing: '0.08em',
+              }}
+            >
+              ⏰ {t.challengeTimeUpBadge}
+            </div>
+          )}
+
+          <div className="row-wrap" style={{ justifyContent: 'center' }}>
+            <button type="button" className="btn" onClick={() => setRunning((r) => !r)}>
+              {running ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+              {running ? t.timerPause : t.timerResume}
+            </button>
+
+            <ReelSwapButton left={team.reelSwapsLeft} lang={lang} onSwap={onSwapReel} />
+          </div>
+
+          <div className="row-wrap" style={{ justifyContent: 'center' }}>
+            <button
+              type="button"
+              className="btn btn-success btn-xl"
+              data-tv-autofocus="true"
+              onClick={() => {
+                sfx.playSuccessFanfare();
+                onWin({
+                  won: true,
+                  winnerTeamId: team.id,
+                  pointsAwarded: pointsValue,
+                  awardedOscar: turn.category,
+                  wasRebound: false,
+                  wasFinaleWin: turn.isGrandFinale,
+                  reason: 'guessed',
+                });
+              }}
+            >
+              <Check size={24} aria-hidden="true" />
+              {t.challengeWinBtn}
+            </button>
+
+            {!isOneWord && (
+              <button
+                type="button"
+                className="btn btn-danger btn-lg"
+                onClick={() => {
+                  sfx.playTabooAlarm();
+                  onFail('taboo_fault');
+                }}
+              >
+                <AlertTriangle size={20} aria-hidden="true" />
+                {t.challengeTabooFaultBtn}
+              </button>
+            )}
+
+            <button
+              ref={failBtnRef}
+              type="button"
+              className="btn btn-lg"
+              onClick={() => {
+                sfx.playTimeUp();
+                onFail('timeout');
+              }}
+            >
+              <X size={20} aria-hidden="true" />
+              {t.challengeFailBtn}
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

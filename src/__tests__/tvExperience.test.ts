@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, describe, expect, it } from 'vitest';
 import { MOVIE_CATALOG } from '../data/movies';
-import { buildSmartMovieChoices } from '../components/TvMultipleChoicePad';
+import { buildSmartMovieChoices, TvMultipleChoicePad } from '../components/TvMultipleChoicePad';
 import {
+  detectInitialDisplayMode,
   findBestSpatialCandidate,
+  keyToDirection,
   shouldHandleSpatialArrow,
   SpatialCandidate,
   SpatialRect,
@@ -103,5 +107,126 @@ describe('Smart TV 10-Foot Experience & D-Pad Navigation', () => {
     expect(shouldHandleSpatialArrow(select, 'left', true)).toBe(true);
     expect(shouldHandleSpatialArrow(select, 'right', true)).toBe(true);
     expect(shouldHandleSpatialArrow(select, 'down', true)).toBe(false);
+
+    // Focused button supports 2D arrows even outside TV mode without breaking body scroll
+    const btn = document.createElement('button');
+    expect(shouldHandleSpatialArrow(btn, 'right', false)).toBe(true);
+    expect(shouldHandleSpatialArrow(document.body, 'down', false)).toBe(false);
+    expect(shouldHandleSpatialArrow(null, 'down', false)).toBe(false);
+    expect(shouldHandleSpatialArrow(null, 'down', true)).toBe(true);
+  });
+
+  it('detects Smart TV and non-touch Android TV boxes while keeping touch tablets and desktops in tablet mode', () => {
+    // URL hash/query overrides take highest priority
+    expect(detectInitialDisplayMode({ saved: 'tablet', hash: '#tv', ua: 'Mozilla/5.0 (Windows NT 10.0)' })).toBe('tv');
+    expect(detectInitialDisplayMode({ saved: 'tablet', search: '?tv=1', ua: 'Mozilla/5.0 (Windows NT 10.0)' })).toBe('tv');
+    expect(detectInitialDisplayMode({ saved: 'tv', hash: '#tablet', ua: 'SmartTV' })).toBe('tablet');
+
+    // Saved preference respected when no URL override
+    expect(detectInitialDisplayMode({ saved: 'tv', ua: 'Mozilla/5.0 (Windows NT 10.0)' })).toBe('tv');
+    expect(detectInitialDisplayMode({ saved: 'tablet', ua: 'SmartTV' })).toBe('tablet');
+
+    // Android TV box without "Android TV" string (non-mobile Android + 0 touch points)
+    expect(
+      detectInitialDisplayMode({
+        saved: null,
+        ua: 'Mozilla/5.0 (Linux; Android 11; MIBOX4 Build/PI) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',
+        maxTouchPoints: 0,
+      })
+    ).toBe('tv');
+
+    // TV Bro / BrowseHere / Tizen / WebOS UAs
+    expect(detectInitialDisplayMode({ saved: null, ua: 'Mozilla/5.0 TV Bro/2.0', maxTouchPoints: 0 })).toBe('tv');
+    expect(detectInitialDisplayMode({ saved: null, ua: 'Mozilla/5.0 BrowseHere', maxTouchPoints: 0 })).toBe('tv');
+
+    // Android Touch Tablet (has maxTouchPoints > 0) stays in tablet mode
+    expect(
+      detectInitialDisplayMode({
+        saved: null,
+        ua: 'Mozilla/5.0 (Linux; Android 13; SM-X200) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',
+        maxTouchPoints: 10,
+      })
+    ).toBe('tablet');
+
+    // Desktop Windows/Linux PC stays in tablet mode
+    expect(
+      detectInitialDisplayMode({
+        saved: null,
+        ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36',
+        maxTouchPoints: 0,
+      })
+    ).toBe('tablet');
+  });
+
+  it('maps both standard Arrow keys and legacy Smart TV key names/keyCodes to spatial directions', () => {
+    expect(keyToDirection({ key: 'ArrowUp', keyCode: 38 })).toBe('up');
+    expect(keyToDirection({ key: 'Down', keyCode: 40 })).toBe('down');
+    expect(keyToDirection({ key: 'Left', keyCode: 37 })).toBe('left');
+    expect(keyToDirection({ key: 'Right', keyCode: 39 })).toBe('right');
+    expect(keyToDirection({ key: 'Unidentified', keyCode: 38 })).toBe('up');
+    expect(keyToDirection({ key: 'Unidentified', keyCode: 40 })).toBe('down');
+    expect(keyToDirection({ key: 'Unidentified', keyCode: 37 })).toBe('left');
+    expect(keyToDirection({ key: 'Unidentified', keyCode: 39 })).toBe('right');
+    expect(keyToDirection({ key: 'Enter', keyCode: 13 })).toBeNull();
+  });
+
+  describe('TvMultipleChoicePad focus retention', () => {
+    let container: HTMLDivElement | null = null;
+
+    afterEach(() => {
+      container?.remove();
+      container = null;
+    });
+
+    it('moves focus to the next available choice when the focused choice is eliminated', () => {
+      (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+      container = document.createElement('div');
+      document.body.appendChild(container);
+      const root = createRoot(container);
+
+      const target = MOVIE_CATALOG.find((m) => m.id === 'toy-story')!;
+      const choices = buildSmartMovieChoices(target, MOVIE_CATALOG, 'focus-seed');
+      const wrongChoice = choices.find((m) => m.id !== target.id)!;
+
+      act(() => {
+        root.render(
+          createElement(TvMultipleChoicePad, {
+            targetMovie: target,
+            lang: 'ca',
+            seedSuffix: 'focus-seed',
+            eliminatedIds: [],
+            autoFocusFirst: true,
+            onSelectMovie: () => {},
+          })
+        );
+      });
+
+      const buttons = Array.from(container.querySelectorAll('button'));
+      const wrongIdx = choices.findIndex((m) => m.id === wrongChoice.id);
+      buttons[wrongIdx].focus();
+      expect(document.activeElement).toBe(buttons[wrongIdx]);
+
+      act(() => {
+        root.render(
+          createElement(TvMultipleChoicePad, {
+            targetMovie: target,
+            lang: 'ca',
+            seedSuffix: 'focus-seed',
+            eliminatedIds: [wrongChoice.id],
+            autoFocusFirst: true,
+            onSelectMovie: () => {},
+          })
+        );
+      });
+
+      const updatedButtons = Array.from(container.querySelectorAll('button'));
+      expect(updatedButtons[wrongIdx].disabled).toBe(true);
+      expect(document.activeElement).toBeInstanceOf(HTMLButtonElement);
+      expect((document.activeElement as HTMLButtonElement).disabled).toBe(false);
+
+      act(() => {
+        root.unmount();
+      });
+    });
   });
 });

@@ -229,6 +229,11 @@ export function RulesModal({ open, lang, onClose }: RulesModalProps) {
                     ? 'A les proves visuals i de deducció, podeu respondre amb el selector ràpid de 4 Opcions amb el comandament de la TV (puntuació màxima de 3 punts) o prémer «Mode Sofà TV: Dir en veu alta i comprovar 👁️» per validar-ho oralment.'
                     : 'En las pruebas visuales y de deducción, podéis responder con el selector rápido de 4 Opciones con el mando de la TV (puntuación máxima de 3 puntos) o pulsar «Modo Sofá TV: Decir en voz alta y comprobar 👁️» para validarlo en voz alta.'}
                 </li>
+                <li>
+                  {isCa
+                    ? 'Comandament D-Pad en Android TV: navegadors com TV Bro mouen sempre un punter de ratolí virtual amb les fletxes (no es pot desactivar, tot i que en Mode TV tota la pantalla cap sense scroll). Si vols saltar directament de botó en botó amb ▲▼◄► + OK, prova BrowseHere (desactivant la icona del punter) o el navegador nadiu de la TV.'
+                    : 'Mando D-Pad en Android TV: navegadores como TV Bro mueven siempre un puntero de ratón virtual con las flechas (no se puede desactivar, aunque en Modo TV toda la pantalla cabe sin scroll). Si quieres saltar directamente de botón en botón con ▲▼◄► + OK, prueba BrowseHere (desactivando el icono del puntero) o el navegador nativo de la TV.'}
+                </li>
               </ul>
             </div>
 

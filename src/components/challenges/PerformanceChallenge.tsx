@@ -59,8 +59,8 @@ export function PerformanceChallenge({
 
   return (
     <section
-      className="cinema-card stack-lg text-center"
-      style={{ maxInlineSize: '760px', marginInline: 'auto' }}
+      className="cinema-card stack-md"
+      style={{ maxInlineSize: '960px', marginInline: 'auto' }}
     >
       <div className="row-between">
         <span className="cat-badge cat-performance">🎭 {t.submodes[turn.submode].name}</span>
@@ -70,100 +70,93 @@ export function PerformanceChallenge({
         </span>
       </div>
 
-      <p className="text-secondary">{t.submodes[turn.submode].instruction}</p>
-
-      <div style={{ textAlign: 'start' }}>
-        <ChallengeHelpStrip submode={turn.submode} lang={lang} />
-      </div>
-
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-4)' }}>
-        <div
-          className={`reel-timer ${secondsLeft <= 10 ? 'is-urgent' : ''}`}
-          aria-live="off"
-          aria-label={t.timerSecondsAria.replace('{seconds}', String(secondsLeft))}
-        >
-          {secondsLeft}
-        </div>
-
-        {secondsLeft === 0 && (
-          <div
-            role="status"
-            style={{
-              padding: '0.45rem 1.15rem',
-              borderRadius: 'var(--radius-pill)',
-              background: 'var(--accent-danger-soft)',
-              border: '1px solid var(--accent-danger)',
-              color: 'var(--accent-danger)',
-              fontWeight: 800,
-              letterSpacing: '0.08em',
-            }}
-          >
-            ⏰ {t.challengeTimeUpBadge}
+      <div className="challenge-split" style={{ alignItems: 'center' }}>
+        <div className="stack-md">
+          <p className="text-secondary">{t.submodes[turn.submode].instruction}</p>
+          <ChallengeHelpStrip submode={turn.submode} lang={lang} />
+          <div className="row-wrap">
+            <button type="button" className="btn" onClick={() => setRunning((r) => !r)}>
+              {running ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+              {running ? t.timerPause : t.timerResume}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={extraTimeUsed}
+              onClick={() => {
+                setExtraTimeUsed(true);
+                setSecondsLeft((s) => s + 15);
+              }}
+            >
+              <Plus size={16} aria-hidden="true" />
+              15s
+            </button>
+            <ReelSwapButton left={team.reelSwapsLeft} lang={lang} onSwap={onSwapReel} />
           </div>
-        )}
-
-        <div className="row-wrap" style={{ justifyContent: 'center' }}>
-          <button type="button" className="btn" onClick={() => setRunning((r) => !r)}>
-            {running ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-            {running ? t.timerPause : t.timerResume}
-          </button>
-          <button
-            type="button"
-            className="btn"
-            disabled={extraTimeUsed}
-            onClick={() => {
-              setExtraTimeUsed(true);
-              setSecondsLeft((s) => s + 15);
-            }}
-          >
-            <Plus size={16} aria-hidden="true" />
-            15s
-          </button>
-          <ReelSwapButton left={team.reelSwapsLeft} lang={lang} onSwap={onSwapReel} />
         </div>
-      </div>
 
-      <div
-        className="row-wrap"
-        style={{
-          justifyContent: 'center',
-          paddingBlockStart: 'var(--space-4)',
-          borderBlockStart: '1px solid var(--border-subtle)',
-        }}
-      >
-        <button
-          type="button"
-          className="btn btn-success btn-xl"
-          data-tv-autofocus="true"
-          onClick={() => {
-            sfx.playSuccessFanfare();
-            onWin({
-              won: true,
-              winnerTeamId: team.id,
-              pointsAwarded: pointsValue,
-              awardedOscar: turn.category,
-              wasRebound: false,
-              wasFinaleWin: turn.isGrandFinale,
-              reason: 'guessed',
-            });
-          }}
-        >
-          <Check size={24} aria-hidden="true" />
-          {t.challengeWinBtn}
-        </button>
+        <div className="stack-md" style={{ alignItems: 'center', textAlign: 'center' }}>
+          <div
+            className={`reel-timer ${secondsLeft <= 10 ? 'is-urgent' : ''}`}
+            aria-live="off"
+            aria-label={t.timerSecondsAria.replace('{seconds}', String(secondsLeft))}
+          >
+            {secondsLeft}
+          </div>
 
-        <button
-          ref={failBtnRef}
-          type="button"
-          className="btn btn-danger btn-lg"
-          onClick={() => {
-            sfx.playTimeUp();
-            onFail();
-          }}
-        >
-          <X size={20} aria-hidden="true" />
-          {t.challengeFailBtn}
-        </button>
+          {secondsLeft === 0 && (
+            <div
+              role="status"
+              style={{
+                padding: '0.45rem 1.15rem',
+                borderRadius: 'var(--radius-pill)',
+                background: 'var(--accent-danger-soft)',
+                border: '1px solid var(--accent-danger)',
+                color: 'var(--accent-danger)',
+                fontWeight: 800,
+                letterSpacing: '0.08em',
+              }}
+            >
+              ⏰ {t.challengeTimeUpBadge}
+            </div>
+          )}
+
+          <div className="row-wrap" style={{ justifyContent: 'center' }}>
+            <button
+              type="button"
+              className="btn btn-success btn-xl"
+              data-tv-autofocus="true"
+              onClick={() => {
+                sfx.playSuccessFanfare();
+                onWin({
+                  won: true,
+                  winnerTeamId: team.id,
+                  pointsAwarded: pointsValue,
+                  awardedOscar: turn.category,
+                  wasRebound: false,
+                  wasFinaleWin: turn.isGrandFinale,
+                  reason: 'guessed',
+                });
+              }}
+            >
+              <Check size={24} aria-hidden="true" />
+              {t.challengeWinBtn}
+            </button>
+
+            <button
+              ref={failBtnRef}
+              type="button"
+              className="btn btn-danger btn-lg"
+              onClick={() => {
+                sfx.playTimeUp();
+                onFail();
+              }}
+            >
+              <X size={20} aria-hidden="true" />
+              {t.challengeFailBtn}
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

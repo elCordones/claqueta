@@ -391,7 +391,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
     gap: var(--space-3);
-    margin-block-end: var(--space-5);
   }
 
   .team-score-card {
@@ -514,17 +513,43 @@
     gap: var(--space-5);
   }
 
-  @container stage (inline-size > 820px) {
+  .turn-intro-body {
+    padding: var(--space-6) var(--space-5);
+    text-align: center;
+  }
+
+  .victory-card {
+    max-inline-size: 860px;
+    margin-inline: auto;
+    padding: var(--space-6);
+  }
+
+  .secret-qr-box {
+    background: #faf5ea;
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    inline-size: fit-content;
+    margin-inline: auto;
+    border: 3px solid var(--accent-gold);
+  }
+
+  .secret-qr-img {
+    block-size: clamp(170px, 32dvh, 250px);
+    inline-size: auto;
+    aspect-ratio: 1;
+  }
+
+  @container stage (inline-size > 680px) {
     .setup-two-col {
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-columns: 1.05fr 0.95fr;
       gap: var(--space-5);
       align-items: start;
     }
 
     .challenge-split {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.12fr 0.88fr;
       gap: var(--space-5);
       align-items: start;
     }
@@ -798,15 +823,15 @@
   /* 4-Option Zero-Keyboard TV Answer Pad */
   .tv-choice-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: var(--space-3);
   }
 
   .tv-choice-btn {
     justify-content: flex-start;
     text-align: start;
-    padding: 0.85rem 1rem;
-    min-block-size: 58px;
+    padding: 0.72rem 0.9rem;
+    min-block-size: 52px;
     background: var(--bg-elevated);
     border: 2px solid var(--border-subtle);
   }
@@ -817,54 +842,248 @@
   }
 
   .tv-choice-letter {
-    inline-size: 32px;
-    block-size: 32px;
+    inline-size: 30px;
+    block-size: 30px;
     flex-shrink: 0;
     border-radius: var(--radius-sm);
     background: var(--accent-gold);
     color: #141016;
     font-family: var(--font-display);
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
 
   .tv-choice-text {
-    line-height: 1.25;
+    line-height: 1.22;
   }
 
-  /* 10-Foot Smart TV Remote Spotlight Focus & Overscan Safe Padding */
-  [data-display='tv'] .cinema-header,
+  /* 10-Foot Smart TV Mode — Fit-to-Screen 16:9 Stage (Zero Vertical Scroll) & High-Contrast Focus */
+  [data-display='tv'] .app-shell {
+    min-block-size: 100dvh;
+  }
+
+  [data-display='tv'] .cinema-header {
+    padding: 0.32rem max(2.2vw, 1.1rem);
+  }
+
+  [data-display='tv'] .cinema-header-inner {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  [data-display='tv'] .brand-clapper {
+    inline-size: 32px;
+    block-size: 32px;
+  }
+
+  [data-display='tv'] .brand-title {
+    font-size: clamp(1.3rem, 2.1vw, 1.7rem);
+  }
+
+  @media (max-width: 1150px) {
+    [data-display='tv'] .brand-subtitle {
+      display: none;
+    }
+  }
+
+  [data-display='tv'] .header-actions {
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+  }
+
+  [data-display='tv'] .header-actions .btn {
+    min-block-size: 38px;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  [data-display='tv'] .header-actions .btn-icon {
+    min-inline-size: 38px;
+    min-block-size: 38px;
+    padding: 0.35rem;
+  }
+
+  [data-display='tv'] .nav-print-btn {
+    display: none;
+  }
+
   [data-display='tv'] .main-stage {
-    padding-inline: max(3vw, 1.75rem);
+    padding: 0.5rem max(2.2vw, 1.1rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+  }
+
+  [data-display='tv'] .main-stage > * {
+    inline-size: 100%;
+  }
+
+  [data-display='tv'] .challenge-stage {
+    gap: 0.55rem;
+  }
+
+  [data-display='tv'] .cinema-card {
+    padding: 0.85rem 1.1rem;
+  }
+
+  [data-display='tv'] .lobby-hero-tv {
+    padding: 0.48rem 0.95rem;
+  }
+
+  [data-display='tv'] .turn-intro-body {
+    padding: 1rem 1.25rem;
+  }
+
+  [data-display='tv'] .victory-card {
+    padding: 1.1rem 1.35rem;
+  }
+
+  [data-display='tv'] .stack-lg {
+    gap: 0.7rem;
+  }
+
+  [data-display='tv'] .stack-md {
+    gap: 0.5rem;
+  }
+
+  [data-display='tv'] .stack-sm {
+    gap: 0.35rem;
+  }
+
+  [data-display='tv'] .setup-two-col,
+  [data-display='tv'] .challenge-split {
+    gap: 0.85rem;
+  }
+
+  [data-display='tv'] .mode-card-option {
+    padding: 0.55rem 0.8rem;
+    gap: 0.15rem;
+  }
+
+  [data-display='tv'] .toggle-pill {
+    padding: 0.36rem 0.72rem;
+    font-size: 0.84rem;
+  }
+
+  [data-display='tv'] .text-input,
+  [data-display='tv'] .select-input {
+    padding: 0.45rem 0.7rem;
+    font-size: 0.9rem;
+  }
+
+  [data-display='tv'] .scoreboard-grid {
+    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+
+  [data-display='tv'] .team-score-card {
+    padding: 0.35rem 0.7rem;
+    gap: 0.18rem;
+  }
+
+  [data-display='tv'] .oscar-dot {
+    inline-size: 20px;
+    block-size: 20px;
+    font-size: 0.7rem;
+  }
+
+  [data-display='tv'] .poster-stage {
+    inline-size: auto;
+    max-inline-size: min(100%, 250px);
+    max-block-size: 38dvh;
+    aspect-ratio: 2 / 3;
+  }
+
+  [data-display='tv'] .projection-frame {
+    max-block-size: 38dvh;
+    inline-size: auto;
+    max-inline-size: 100%;
+    margin-inline: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  [data-display='tv'] .secret-qr-box {
+    padding: 0.65rem;
+  }
+
+  [data-display='tv'] .secret-qr-img {
+    block-size: clamp(140px, 26dvh, 220px);
+  }
+
+  [data-display='tv'] .reel-timer {
+    inline-size: clamp(84px, 16dvh, 120px);
+    block-size: clamp(84px, 16dvh, 120px);
+    font-size: clamp(2rem, 4.2dvh, 2.8rem);
+    border-width: 5px;
+  }
+
+  [data-display='tv'] .envelope-card {
+    padding: 0.45rem 0.75rem;
+    gap: 0.2rem;
+  }
+
+  [data-display='tv'] .taboo-list {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 0.35rem;
+  }
+
+  [data-display='tv'] .taboo-item {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.92rem;
   }
 
   [data-display='tv'] .btn {
-    min-block-size: 50px;
+    min-block-size: 42px;
+    padding: 0.48rem 0.9rem;
   }
 
-  [data-display='tv'] :focus-visible,
-  [data-display='tv'] .toggle-pill:has(:focus-visible),
-  [data-display='tv'] .mode-card-option:has(:focus-visible) {
-    outline: 4px solid #fffdf8;
-    outline-offset: 3px;
-    box-shadow: 0 0 0 8px var(--accent-gold), 0 12px 28px rgba(0, 0, 0, 0.72);
+  [data-display='tv'] .btn-lg {
+    padding: 0.55rem 1.15rem;
+    font-size: 0.98rem;
+  }
+
+  [data-display='tv'] .btn-xl {
+    padding: 0.65rem 1.4rem;
+    font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+  }
+
+  [data-display='tv'] .tv-choice-grid {
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    [data-display='tv'] .tv-choice-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  [data-display='tv'] .tv-choice-btn {
+    padding: 0.55rem 0.75rem;
+    min-block-size: 48px;
+  }
+
+  [data-display='tv'] .btn:hover:not(:disabled) {
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 0 3px var(--accent-gold-soft);
+  }
+
+  /* Match both :focus and :focus-visible so programmatic TV autofocus always renders a spotlight ring in WebViews */
+  [data-display='tv'] :is(:focus, :focus-visible),
+  [data-display='tv'] .toggle-pill:has(:is(:focus, :focus-visible)),
+  [data-display='tv'] .mode-card-option:has(:is(:focus, :focus-visible)) {
+    outline: 3px solid #fffdf8;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--accent-gold), 0 8px 22px rgba(0, 0, 0, 0.68);
     position: relative;
     z-index: 6;
   }
 
-  [data-display='tv'] .tv-remote-hint {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.35rem 0.75rem;
-    border-radius: var(--radius-pill);
-    background: var(--accent-gold-soft);
-    border: 1px solid var(--border-strong);
-    color: var(--accent-gold);
-    font-size: 0.78rem;
-    font-weight: 700;
+  [data-display='tv'] .app-footer {
+    padding: 0.22rem 0.75rem;
+    font-size: 0.7rem;
   }
 
   /* Footer (David Cordones 2026 AGPL v3 + CC BY-SA 4.0) */

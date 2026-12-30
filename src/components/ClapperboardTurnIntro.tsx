@@ -32,7 +32,7 @@ export function ClapperboardTurnIntro({
     >
       <div className="clapper-bar" aria-hidden="true" />
 
-      <div className="stack-md" style={{ padding: 'var(--space-6) var(--space-5)', textAlign: 'center' }}>
+      <div className="stack-md turn-intro-body">
         {turn.isGrandFinale && (
           <div
             style={{
@@ -105,13 +105,11 @@ export function ClapperboardTurnIntro({
             <Zap size={16} aria-hidden="true" />
             {turn.pointsMultiplier === 2 ? '⏩ Càmera Ràpida x2 ACTIU!' : '⏩ Carta Càmera Ràpida (x2)'}
           </button>
-        </div>
 
-        <div>
           <button
             type="button"
             className="btn btn-primary btn-xl"
-            style={{ minInlineSize: '260px' }}
+            style={{ minInlineSize: '240px' }}
             data-tv-autofocus="true"
             onClick={() => {
               sfx.playClapper();

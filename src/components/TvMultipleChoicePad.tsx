@@ -84,7 +84,8 @@ export function TvMultipleChoicePad({
   autoFocusFirst = false,
   onSelectMovie,
 }: TvMultipleChoicePadProps) {
-  const firstBtnRef = useRef<HTMLButtonElement>(null);
+  const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const prevEliminatedCount = useRef<number>(eliminatedIds.length);
 
   const choices = useMemo(
     () => buildSmartMovieChoices(targetMovie, MOVIE_CATALOG, seedSuffix, excludeIds),
@@ -93,9 +94,30 @@ export function TvMultipleChoicePad({
 
   useEffect(() => {
     if (autoFocusFirst && !disabled) {
-      firstBtnRef.current?.focus();
+      const firstAvailableIdx = choices.findIndex((m) => !eliminatedIds.includes(m.id));
+      if (firstAvailableIdx >= 0) {
+        buttonRefs.current[firstAvailableIdx]?.focus();
+      }
     }
   }, [autoFocusFirst, disabled, targetMovie.id]);
+
+  // Retain remote D-Pad focus when a clicked choice becomes eliminated/disabled
+  useEffect(() => {
+    if (eliminatedIds.length > prevEliminatedCount.current && !disabled) {
+      const active = document.activeElement;
+      const focusLostOrDisabled =
+        !active ||
+        active === document.body ||
+        (active instanceof HTMLButtonElement && active.disabled);
+      if (focusLostOrDisabled) {
+        const nextIdx = choices.findIndex((m) => !eliminatedIds.includes(m.id));
+        if (nextIdx >= 0) {
+          buttonRefs.current[nextIdx]?.focus();
+        }
+      }
+    }
+    prevEliminatedCount.current = eliminatedIds.length;
+  }, [eliminatedIds, disabled, choices]);
 
   return (
     <div
@@ -109,7 +131,9 @@ export function TvMultipleChoicePad({
         return (
           <button
             key={movie.id}
-            ref={idx === 0 ? firstBtnRef : undefined}
+            ref={(el) => {
+              buttonRefs.current[idx] = el;
+            }}
             type="button"
             className={`btn tv-choice-btn ${isEliminated ? 'is-eliminated' : ''}`}
             disabled={disabled || isEliminated}

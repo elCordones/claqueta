@@ -120,15 +120,16 @@ export function DossierScreendleChallenge({
                     {isOpen ? <LockOpen size={16} className="text-gold" aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />}
                     {label}
                   </strong>
-                  <small className="text-muted">{envPts} pts</small>
+                  <span className="row-wrap" style={{ gap: '0.4rem' }}>
+                    {!isOpen && (
+                      <span className="censored-block" style={{ fontSize: '0.75rem' }} aria-hidden="true">
+                        ██████
+                      </span>
+                    )}
+                    <small className="text-muted">{envPts} pts</small>
+                  </span>
                 </div>
-                {isOpen ? (
-                  <p style={{ fontSize: '1.02rem' }}>{clueBodies[idx]}</p>
-                ) : (
-                  <p className="text-muted" style={{ fontSize: '0.86rem' }}>
-                    <span className="censored-block">██████████████████</span>
-                  </p>
-                )}
+                {isOpen && <p style={{ fontSize: '0.98rem' }}>{clueBodies[idx]}</p>}
               </article>
             );
           })}
@@ -206,64 +207,68 @@ export function DossierScreendleChallenge({
             </div>
           )}
 
-          <div className="envelope-card">
-            {!couchReveal ? (
-              <button type="button" className="btn btn-ghost" onClick={() => setCouchReveal(true)}>
+          {!couchReveal ? (
+            <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
+              <button
+                type="button"
+                className="btn"
+                style={{ flex: '1 1 200px' }}
+                onClick={() => setCouchReveal(true)}
+              >
                 <Eye size={17} aria-hidden="true" />
                 {t.challengeCouchCheckBtn}
               </button>
-            ) : (
-              <div className="stack-sm text-center">
-                <small className="text-muted">{t.challengeCouchRevealTitle}</small>
-                <strong style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: 'var(--accent-gold)' }}>
-                  {getLocalizedTitle(turn.movie, lang)} ({turn.movie.year})
-                </strong>
-                <div className="row-wrap" style={{ justifyContent: 'center' }}>
-                  <button
-                    type="button"
-                    className="btn btn-success"
-                    onClick={() => {
-                      sfx.playSuccessFanfare();
-                      onWin({
-                        won: true,
-                        winnerTeamId: team.id,
-                        pointsAwarded: pointsValue,
-                        awardedOscar: turn.category,
-                        wasRebound: false,
-                        wasFinaleWin: turn.isGrandFinale,
-                        reason: 'guessed',
-                      });
-                    }}
-                  >
-                    <Check size={17} aria-hidden="true" />
-                    {t.challengeCouchYesBtn}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-danger"
-                    onClick={() => {
-                      sfx.playTimeUp();
-                      onFail(eliminatedIds);
-                    }}
-                  >
-                    <X size={17} aria-hidden="true" />
-                    {t.challengeCouchNoBtn}
-                  </button>
-                </div>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  sfx.playTimeUp();
+                  onFail(eliminatedIds);
+                }}
+              >
+                {t.challengeFailBtn}
+              </button>
+            </div>
+          ) : (
+            <div className="envelope-card stack-sm text-center">
+              <small className="text-muted">{t.challengeCouchRevealTitle}</small>
+              <strong style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: 'var(--accent-gold)' }}>
+                {getLocalizedTitle(turn.movie, lang)} ({turn.movie.year})
+              </strong>
+              <div className="row-wrap" style={{ justifyContent: 'center' }}>
+                <button
+                  type="button"
+                  className="btn btn-success"
+                  onClick={() => {
+                    sfx.playSuccessFanfare();
+                    onWin({
+                      won: true,
+                      winnerTeamId: team.id,
+                      pointsAwarded: pointsValue,
+                      awardedOscar: turn.category,
+                      wasRebound: false,
+                      wasFinaleWin: turn.isGrandFinale,
+                      reason: 'guessed',
+                    });
+                  }}
+                >
+                  <Check size={17} aria-hidden="true" />
+                  {t.challengeCouchYesBtn}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={() => {
+                    sfx.playTimeUp();
+                    onFail(eliminatedIds);
+                  }}
+                >
+                  <X size={17} aria-hidden="true" />
+                  {t.challengeCouchNoBtn}
+                </button>
               </div>
-            )}
-          </div>
-
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => {
-              sfx.playTimeUp();
-              onFail(eliminatedIds);
-            }}
-          >
-            {t.challengeFailBtn}
-          </button>
+            </div>
+          )}
         </div>
       </div>
     </section>

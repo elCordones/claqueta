@@ -200,20 +200,12 @@ export function SecretCardReveal({
 
       {tab === 'qr' && (
         <div className="challenge-split" style={{ alignItems: 'center' }}>
-          <div
-            style={{
-              background: '#FAF5EA',
-              padding: 'var(--space-4)',
-              borderRadius: 'var(--radius-md)',
-              inlineSize: 'fit-content',
-              marginInline: 'auto',
-              border: '3px solid var(--accent-gold)',
-            }}
-          >
+          <div className="secret-qr-box">
             {qrDataUrl && (
               <img
                 src={qrDataUrl}
                 alt="Codi QR de la targeta secreta"
+                className="secret-qr-img"
                 width={250}
                 height={250}
               />
@@ -251,6 +243,20 @@ export function SecretCardReveal({
                 </label>
               </div>
             )}
+            <div>
+              <button
+                type="button"
+                className="btn btn-primary btn-xl"
+                data-tv-autofocus="true"
+                onClick={() => {
+                  sfx.playClapper();
+                  onStartPlaying();
+                }}
+              >
+                <Play size={22} aria-hidden="true" />
+                {t.secretStartPlayingBtn}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -321,20 +327,22 @@ export function SecretCardReveal({
         </div>
       )}
 
-      <div style={{ paddingBlockStart: 'var(--space-3)', textAlign: 'center' }}>
-        <button
-          type="button"
-          className="btn btn-primary btn-xl"
-          data-tv-autofocus="true"
-          onClick={() => {
-            sfx.playClapper();
-            onStartPlaying();
-          }}
-        >
-          <Play size={22} aria-hidden="true" />
-          {t.secretStartPlayingBtn}
-        </button>
-      </div>
+      {tab !== 'qr' && (
+        <div style={{ paddingBlockStart: 'var(--space-2)', textAlign: 'center' }}>
+          <button
+            type="button"
+            className="btn btn-primary btn-xl"
+            data-tv-autofocus="true"
+            onClick={() => {
+              sfx.playClapper();
+              onStartPlaying();
+            }}
+          >
+            <Play size={22} aria-hidden="true" />
+            {t.secretStartPlayingBtn}
+          </button>
+        </div>
+      )}
     </section>
   );
 }

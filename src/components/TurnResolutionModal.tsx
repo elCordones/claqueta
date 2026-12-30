@@ -118,19 +118,19 @@ export function TurnResolutionModal({
               💡 {lang === 'ca' ? turn.movie.iconicHint.ca : turn.movie.iconicHint.es}
             </p>
           </div>
-        </div>
-      </div>
 
-      <div className="text-center">
-        <button
-          type="button"
-          className="btn btn-primary btn-xl"
-          data-tv-autofocus="true"
-          onClick={onContinue}
-        >
-          {t.resolutionNextTurnBtn}
-          <ArrowRight size={22} aria-hidden="true" />
-        </button>
+          <div style={{ paddingBlockStart: 'var(--space-1)' }}>
+            <button
+              type="button"
+              className="btn btn-primary btn-xl"
+              data-tv-autofocus="true"
+              onClick={onContinue}
+            >
+              {t.resolutionNextTurnBtn}
+              <ArrowRight size={22} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -297,64 +297,68 @@ export function CastActorleChallenge({
             </div>
           )}
 
-          <div className="envelope-card">
-            {!couchReveal ? (
-              <button type="button" className="btn btn-ghost" onClick={() => setCouchReveal(true)}>
+          {!couchReveal ? (
+            <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
+              <button
+                type="button"
+                className="btn"
+                style={{ flex: '1 1 200px' }}
+                onClick={() => setCouchReveal(true)}
+              >
                 <Eye size={17} aria-hidden="true" />
                 {t.challengeCouchCheckBtn}
               </button>
-            ) : (
-              <div className="stack-sm text-center">
-                <small className="text-muted">{t.challengeCouchRevealTitle}</small>
-                <strong style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: 'var(--accent-gold)' }}>
-                  {getLocalizedTitle(turn.movie, lang)} ({turn.movie.year})
-                </strong>
-                <div className="row-wrap" style={{ justifyContent: 'center' }}>
-                  <button
-                    type="button"
-                    className="btn btn-success"
-                    onClick={() => {
-                      sfx.playSuccessFanfare();
-                      onWin({
-                        won: true,
-                        winnerTeamId: team.id,
-                        pointsAwarded: pointsValue,
-                        awardedOscar: turn.category,
-                        wasRebound: false,
-                        wasFinaleWin: turn.isGrandFinale,
-                        reason: 'guessed',
-                      });
-                    }}
-                  >
-                    <Check size={17} aria-hidden="true" />
-                    {t.challengeCouchYesBtn}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-danger"
-                    onClick={() => {
-                      sfx.playTimeUp();
-                      onFail(eliminatedIds);
-                    }}
-                  >
-                    <X size={17} aria-hidden="true" />
-                    {t.challengeCouchNoBtn}
-                  </button>
-                </div>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  sfx.playTimeUp();
+                  onFail(eliminatedIds);
+                }}
+              >
+                {t.challengeFailBtn}
+              </button>
+            </div>
+          ) : (
+            <div className="envelope-card stack-sm text-center">
+              <small className="text-muted">{t.challengeCouchRevealTitle}</small>
+              <strong style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: 'var(--accent-gold)' }}>
+                {getLocalizedTitle(turn.movie, lang)} ({turn.movie.year})
+              </strong>
+              <div className="row-wrap" style={{ justifyContent: 'center' }}>
+                <button
+                  type="button"
+                  className="btn btn-success"
+                  onClick={() => {
+                    sfx.playSuccessFanfare();
+                    onWin({
+                      won: true,
+                      winnerTeamId: team.id,
+                      pointsAwarded: pointsValue,
+                      awardedOscar: turn.category,
+                      wasRebound: false,
+                      wasFinaleWin: turn.isGrandFinale,
+                      reason: 'guessed',
+                    });
+                  }}
+                >
+                  <Check size={17} aria-hidden="true" />
+                  {t.challengeCouchYesBtn}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={() => {
+                    sfx.playTimeUp();
+                    onFail(eliminatedIds);
+                  }}
+                >
+                  <X size={17} aria-hidden="true" />
+                  {t.challengeCouchNoBtn}
+                </button>
               </div>
-            )}
-          </div>
-
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => {
-              sfx.playTimeUp();
-              onFail(eliminatedIds);
-            }}
-          >
-            {t.challengeFailBtn}
-          </button>
+            </div>
+          )}
         </div>
       </div>
     </section>
