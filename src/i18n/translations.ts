@@ -52,7 +52,11 @@ export interface TranslationDict {
   navThemeLight: string;
   navMainAria: string;
   tvRemoteHint: string;
+  navTvModeOn: string;
+  navTvModeOff: string;
+  navTvModeTitle: string;
   navSwitchLangTitle: string;
+  lobbyAdvancedFilters: string;
   lobbyHeroTag: string;
   lobbyHeroDesc: string;
   lobbyTeamsTitle: string;
@@ -220,7 +224,11 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     navThemeLight: 'Matinée Clar',
     navMainAria: 'Navegació principal',
     tvRemoteHint: 'Comandament TV: ▲▼◄► + OK',
+    navTvModeOn: 'Mode TV',
+    navTvModeOff: 'Mode Tauleta',
+    navTvModeTitle: 'Canviar entre Mode Smart TV (16:9 sense scroll + D-Pad) i Mode Tauleta/PC',
     navSwitchLangTitle: 'Canviar idioma Català / Castellano',
+    lobbyAdvancedFilters: 'Filtres avançats: Dècades, Gèneres i Categories',
     lobbyHeroTag: 'Festa · Família · TV & Tauleta',
     lobbyHeroDesc:
       'Endevina pel·lícules per torns amb Mímica, Tabú, Fotogrames (Framed), Expedient Screendle i Connexió d’Estrelles (Actorle).',
@@ -487,7 +495,11 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     navThemeLight: 'Matinée Claro',
     navMainAria: 'Navegación principal',
     tvRemoteHint: 'Mando TV: ▲▼◄► + OK',
+    navTvModeOn: 'Modo TV',
+    navTvModeOff: 'Modo Tablet',
+    navTvModeTitle: 'Cambiar entre Modo Smart TV (16:9 sin scroll + D-Pad) y Modo Tablet/PC',
     navSwitchLangTitle: 'Cambiar idioma Català / Castellano',
+    lobbyAdvancedFilters: 'Filtros avanzados: Décadas, Géneros y Categorías',
     lobbyHeroTag: 'Fiesta · Familia · TV & Tablet',
     lobbyHeroDesc:
       'Adivina películas por turnos con Mímica, Tabú, Fotogramas (Framed), Expediente Screendle y Conexión de Estrellas (Actorle).',

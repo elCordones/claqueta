@@ -3,11 +3,13 @@ import {
   BookOpen,
   Maximize2,
   Minimize2,
+  Monitor,
   Moon,
   Printer,
   Settings,
   Shuffle,
   Sun,
+  Tablet,
   Volume2,
   VolumeX,
   Home,
@@ -20,7 +22,7 @@ import { sfx } from './utils/soundEffects';
 import { useWakeLock } from './hooks/useWakeLock';
 import { useViewTransition } from './hooks/useViewTransition';
 import { useGameEngine } from './hooks/useGameEngine';
-import { useTvSpatialNav } from './hooks/useTvSpatialNav';
+import { detectInitialDisplayMode, useTvSpatialNav } from './hooks/useTvSpatialNav';
 import { Footer } from './components/Footer';
 import { SetupLobby } from './components/SetupLobby';
 import { ScoreboardBar } from './components/ScoreboardBar';
@@ -85,16 +87,9 @@ export default function App() {
   const [displayMode, setDisplayMode] = useState<DisplayMode>(() => {
     try {
       const saved = localStorage.getItem(DISPLAY_KEY);
-      if (saved === 'tv' || saved === 'tablet') return saved;
-      if (
-        typeof navigator !== 'undefined' &&
-        /SmartTV|Tizen|Web0S|BRAVIA|AFT|CrKey|Android TV/i.test(navigator.userAgent)
-      ) {
-        return 'tv';
-      }
-      return 'tablet';
+      return detectInitialDisplayMode({ saved });
     } catch {
-      return 'tablet';
+      return detectInitialDisplayMode();
     }
   });
 
@@ -119,16 +114,26 @@ export default function App() {
   useTvSpatialNav(displayMode === 'tv', tvPhaseKey);
 
   useEffect(() => {
-    // 1-click private TMDB activation via #tmdb=<token> (saves to localStorage and strips hash immediately)
-    if (typeof window !== 'undefined' && window.location.hash.startsWith('#tmdb=')) {
-      try {
-        const token = decodeURIComponent(window.location.hash.slice(6)).trim();
-        if (token) {
-          saveTmdbToken(token);
+    // 1-click private TMDB activation via #tmdb=<token> and TV shortcut via #tv / #mode=tv
+    if (typeof window !== 'undefined') {
+      const rawHash = window.location.hash;
+      const lowerHash = rawHash.toLowerCase();
+      if (rawHash.startsWith('#tmdb=')) {
+        try {
+          const token = decodeURIComponent(rawHash.slice(6)).trim();
+          if (token) {
+            saveTmdbToken(token);
+          }
+        } catch {
+          // Ignore malformed percent-encoding in hash
+        } finally {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
         }
-      } catch {
-        // Ignore malformed percent-encoding in hash
-      } finally {
+      } else if (lowerHash === '#tv' || lowerHash === '#mode=tv') {
+        setDisplayMode('tv');
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      } else if (lowerHash === '#tablet' || lowerHash === '#mode=tablet') {
+        setDisplayMode('tablet');
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
       }
     }
@@ -217,11 +222,20 @@ export default function App() {
           </button>
 
           <nav className="header-actions" aria-label={t.navMainAria}>
-            {displayMode === 'tv' && (
-              <span className="tv-remote-hint" aria-hidden="true">
-                📺 {t.tvRemoteHint}
-              </span>
-            )}
+            <button
+              type="button"
+              className={`btn ${displayMode === 'tv' ? 'btn-gold' : 'btn-ghost'}`}
+              aria-pressed={displayMode === 'tv'}
+              title={t.navTvModeTitle}
+              onClick={() => setDisplayMode(displayMode === 'tv' ? 'tablet' : 'tv')}
+            >
+              {displayMode === 'tv' ? (
+                <Monitor size={16} aria-hidden="true" />
+              ) : (
+                <Tablet size={16} aria-hidden="true" />
+              )}
+              {displayMode === 'tv' ? t.navTvModeOn : t.navTvModeOff}
+            </button>
             {match && (
               <button
                 type="button"
@@ -238,7 +252,7 @@ export default function App() {
               {t.navDirectorDeck}
             </button>
 
-            <button type="button" className="btn btn-ghost" onClick={() => setPrintOpen(true)}>
+            <button type="button" className="btn btn-ghost nav-print-btn" onClick={() => setPrintOpen(true)}>
               <Printer size={16} aria-hidden="true" />
               {t.navPrint}
             </button>
@@ -305,6 +319,7 @@ export default function App() {
         {!match ? (
           <SetupLobby
             lang={lang}
+            displayMode={displayMode}
             savedMatch={engine.savedMatch}
             onStartMatch={(cfg, teams) => {
               setDisplayMode(cfg.displayMode);

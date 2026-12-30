@@ -3,6 +3,7 @@ import {
   ActiveTurn,
   ChallengeCategory,
   ChallengeSubmode,
+  DisplayMode,
   GameConfig,
   MatchState,
   MovieEntry,
@@ -34,10 +35,10 @@ export function countOscars(team: Team): number {
   return CATEGORY_ORDER.filter((cat) => team.oscars[cat]).length;
 }
 
-export function createDefaultConfig(): GameConfig {
+export function createDefaultConfig(displayMode: DisplayMode = 'tablet'): GameConfig {
   return {
     mode: 'oscars_gala',
-    displayMode: 'tablet',
+    displayMode,
     targetType: 'rounds',
     targetRounds: 5,
     targetPoints: 25,

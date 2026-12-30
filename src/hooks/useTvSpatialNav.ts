@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { DisplayMode } from '../types/game';
 
 export type SpatialDirection = 'up' | 'down' | 'left' | 'right';
 
@@ -14,6 +15,51 @@ export interface SpatialRect {
 export interface SpatialCandidate<T> {
   item: T;
   rect: SpatialRect;
+}
+
+const SMART_TV_UA_PATTERN =
+  /SmartTV|Smart-TV|Tizen|Web0S|WebOS|BRAVIA|AFT|CrKey|Android\s*TV|GoogleTV|GTV|Leanback|MIBOX|SHIELD|Chromecast|TV\s*Bro|phlox\.tvwebbrowser|BrowseHere|JioPages|Puffin.*TV|HbbTV|NetCast|VIDAA|Hisense|PhilipsTV|Viera|Aquos/i;
+
+/**
+ * Determines the initial display mode (TV vs Tablet/Desktop) from URL overrides,
+ * persisted preference, Smart TV User-Agent signatures, or non-touch Android TV boxes.
+ */
+export function detectInitialDisplayMode(options?: {
+  saved?: string | null;
+  ua?: string;
+  maxTouchPoints?: number;
+  search?: string;
+  hash?: string;
+}): DisplayMode {
+  const hash = (options?.hash ?? (typeof window !== 'undefined' ? window.location.hash : '')).toLowerCase();
+  const search = (options?.search ?? (typeof window !== 'undefined' ? window.location.search : '')).toLowerCase();
+
+  const searchParams = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+  const tvParam = searchParams.get('tv');
+
+  if (hash === '#tv' || hash === '#mode=tv' || hash.includes('&tv=1') || tvParam === '1' || tvParam === 'true') {
+    return 'tv';
+  }
+  if (hash === '#tablet' || hash === '#mode=tablet' || tvParam === '0' || tvParam === 'false') {
+    return 'tablet';
+  }
+
+  if (options?.saved === 'tv' || options?.saved === 'tablet') {
+    return options.saved;
+  }
+
+  const ua = options?.ua ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
+  if (SMART_TV_UA_PATTERN.test(ua)) {
+    return 'tv';
+  }
+
+  const touchPoints =
+    options?.maxTouchPoints ?? (typeof navigator !== 'undefined' ? navigator.maxTouchPoints ?? 0 : 0);
+  if (/Android/i.test(ua) && !/Mobile/i.test(ua) && touchPoints === 0) {
+    return 'tv';
+  }
+
+  return 'tablet';
 }
 
 /**
@@ -83,20 +129,29 @@ const FOCUSABLE_SELECTOR = [
 
 /**
  * Determines whether Smart TV D-Pad arrows should move focus spatially out of the current element.
- * - Text/search/url/password inputs allow Up/Down escape unless an autocomplete listbox is open,
- *   while keeping Left/Right for native text cursor editing.
- * - <select> allows Left/Right escape in TV mode while keeping Up/Down for option selection.
- * - <textarea> keeps all arrow keys native.
+ * - In TV mode: text/search/url/password inputs allow Up/Down escape unless an autocomplete listbox is open,
+ *   while keeping Left/Right for native text cursor editing; <select> allows Left/Right escape; <textarea> stays native.
+ * - Outside TV mode: preserves native scrolling on body/document and native editing in inputs/selects/textareas,
+ *   while still allowing 2D button-to-button arrow movement once an interactive control is focused.
  */
 export function shouldHandleSpatialArrow(
   active: Element | null,
   direction: SpatialDirection,
   tvMode: boolean
 ): boolean {
-  if (!tvMode) return false;
-  if (!active) return true;
+  if (!active) return tvMode;
   const tag = active.tagName.toUpperCase();
   if (tag === 'TEXTAREA') return false;
+
+  if (!tvMode) {
+    if (tag === 'BODY' || tag === 'HTML' || tag === 'SELECT') return false;
+    if (tag === 'INPUT') {
+      const type = (active as HTMLInputElement).type.toLowerCase();
+      return type === 'checkbox' || type === 'radio' || type === 'button' || type === 'submit';
+    }
+    return tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY';
+  }
+
   if (tag === 'SELECT') {
     return direction === 'left' || direction === 'right';
   }
@@ -138,15 +193,33 @@ function getVisibleFocusableElements(root: HTMLElement): HTMLElement[] {
   });
 }
 
-function keyToDirection(key: string): SpatialDirection | null {
-  switch (key) {
+export function keyToDirection(
+  e: Pick<KeyboardEvent, 'key' | 'keyCode'>
+): SpatialDirection | null {
+  switch (e.key) {
     case 'ArrowUp':
+    case 'Up':
       return 'up';
     case 'ArrowDown':
+    case 'Down':
       return 'down';
     case 'ArrowLeft':
+    case 'Left':
       return 'left';
     case 'ArrowRight':
+    case 'Right':
+      return 'right';
+    default:
+      break;
+  }
+  switch (e.keyCode) {
+    case 38:
+      return 'up';
+    case 40:
+      return 'down';
+    case 37:
+      return 'left';
+    case 39:
       return 'right';
     default:
       return null;
@@ -154,7 +227,7 @@ function keyToDirection(key: string): SpatialDirection | null {
 }
 
 /**
- * Enables Smart TV D-Pad remote navigation (Arrow keys + OK/Enter toggling checkboxes & radios).
+ * Enables Smart TV D-Pad remote navigation (Arrow keys + OK/Enter/Select activation).
  * Also auto-focuses the primary CTA (`[data-tv-autofocus="true"]`) whenever `phaseKey` changes in TV mode.
  */
 export function useTvSpatialNav(tvMode: boolean, phaseKey: string): void {
@@ -171,10 +244,17 @@ export function useTvSpatialNav(tvMode: boolean, phaseKey: string): void {
     return () => window.clearTimeout(id);
   }, [tvMode, phaseKey]);
 
-  // Global D-Pad arrow navigation & OK/Enter support for checkboxes/radios
+  // Global D-Pad arrow navigation & OK/Enter/Select support
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const active = document.activeElement as HTMLElement | null;
+
+      // Android TV KEYCODE_DPAD_CENTER (keyCode 23 / 'Select') activation
+      if ((e.key === 'Select' || e.keyCode === 23) && active && active !== document.body) {
+        e.preventDefault();
+        active.click();
+        return;
+      }
 
       // Critical Smart TV fix: OK button sends Enter, which natively does NOT toggle checkboxes/radios!
       if (e.key === 'Enter' && active && active.tagName.toUpperCase() === 'INPUT') {
@@ -186,7 +266,7 @@ export function useTvSpatialNav(tvMode: boolean, phaseKey: string): void {
         }
       }
 
-      const direction = keyToDirection(e.key);
+      const direction = keyToDirection(e);
       if (!direction) return;
 
       if (!shouldHandleSpatialArrow(active, direction, tvMode)) return;
@@ -202,7 +282,7 @@ export function useTvSpatialNav(tvMode: boolean, phaseKey: string): void {
         const preferred =
           root.querySelector<HTMLElement>('[data-tv-autofocus="true"]') ?? focusables[0];
         preferred?.focus();
-        preferred?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        preferred?.scrollIntoView?.({ block: 'nearest', behavior: 'auto' });
         return;
       }
 
@@ -214,7 +294,7 @@ export function useTvSpatialNav(tvMode: boolean, phaseKey: string): void {
       const next = findBestSpatialCandidate(originRect, candidates, direction);
       if (next) {
         next.focus();
-        next.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        next.scrollIntoView?.({ block: 'nearest', behavior: 'auto' });
       }
     };
 
