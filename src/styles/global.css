@@ -1071,7 +1071,7 @@
   }
 
   /* Match both :focus and :focus-visible so programmatic TV autofocus always renders a spotlight ring in WebViews */
-  [data-display='tv'] :is(:focus, :focus-visible),
+  [data-display='tv'] :is(button, a, select, summary, input, [tabindex]):is(:focus, :focus-visible),
   [data-display='tv'] .toggle-pill:has(:is(:focus, :focus-visible)),
   [data-display='tv'] .mode-card-option:has(:is(:focus, :focus-visible)) {
     outline: 3px solid #fffdf8;
@@ -1079,6 +1079,15 @@
     box-shadow: 0 0 0 6px var(--accent-gold), 0 8px 22px rgba(0, 0, 0, 0.68);
     position: relative;
     z-index: 6;
+  }
+
+  /* Keep hidden proxy inputs inside pills and mode cards out of flex flow and free of duplicate focus rings */
+  [data-display='tv'] .toggle-pill input:is(:focus, :focus-visible),
+  [data-display='tv'] .mode-card-option input:is(:focus, :focus-visible) {
+    position: absolute;
+    outline: none;
+    box-shadow: none;
+    z-index: 0;
   }
 
   [data-display='tv'] .app-footer {

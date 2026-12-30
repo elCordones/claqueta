@@ -65,7 +65,7 @@ export function ScoreboardBar({ match, lang }: ScoreboardBarProps) {
                 🎞️ {team.reelSwapsLeft} {lang === 'ca' ? 'comodins' : 'comodines'}
               </span>
               {team.streak >= 2 && <span className="text-gold">🔥 x{team.streak}</span>}
-              {isActive && <strong className="text-gold">● {t.turnIntroTurnOf}</strong>}
+              {isActive && <strong className="text-gold">● {lang === 'ca' ? 'En torn' : 'En turno'}</strong>}
             </div>
           </article>
         );
