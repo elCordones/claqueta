@@ -55,10 +55,10 @@ export function DossierScreendleChallenge({
 
   const clueBodies = [
     `${turn.movie.year} (${t.decades[turn.movie.decade]}) · ${turn.movie.genres.map((g) => t.genres[g]).join(', ')} · ${turn.movie.runtimeMin} min`,
-    lang === 'ca' ? turn.movie.censoredSynopsis.ca : turn.movie.censoredSynopsis.es,
-    `${lang === 'ca' ? turn.movie.iconicHint.ca : turn.movie.iconicHint.es} — ${lang === 'ca' ? turn.movie.clueQuoteOrSoundtrack.ca : turn.movie.clueQuoteOrSoundtrack.es}`,
     turn.movie.director,
     turn.movie.cast.map((c) => c.name).join(' · '),
+    `${lang === 'ca' ? turn.movie.iconicHint.ca : turn.movie.iconicHint.es} — ${lang === 'ca' ? turn.movie.clueQuoteOrSoundtrack.ca : turn.movie.clueQuoteOrSoundtrack.es}`,
+    lang === 'ca' ? turn.movie.censoredSynopsis.ca : turn.movie.censoredSynopsis.es,
   ];
 
   const handleGuess = (guessText: string, selectedMovie?: MovieEntry) => {

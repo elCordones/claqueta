@@ -76,12 +76,15 @@ export class LocalPassAndQRTransport implements GameSyncTransport {
 
   public buildSecretCardUrl(payload: SecretCardPayload, overrideBaseUrl?: string): string {
     const token = encodeSecretPayload(payload);
-    const base =
+    const windowBase =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}${window.location.pathname}`
+        : PUBLIC_CLAQUETA_URL;
+    const candidate =
       overrideBaseUrl?.trim().replace(/\/+$/, '') ||
       getSavedQrBaseUrl() ||
-      (typeof window !== 'undefined'
-        ? `${window.location.origin}${window.location.pathname}`
-        : 'https://example.com/');
+      windowBase;
+    const base = /^https?:\/\//i.test(candidate) ? candidate : PUBLIC_CLAQUETA_URL;
     return `${base}#secret=${encodeURIComponent(token)}`;
   }
 

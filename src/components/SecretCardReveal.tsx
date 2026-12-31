@@ -31,6 +31,7 @@ export function SecretCardReveal({
   const [tab, setTab] = useState<'qr' | 'hold' | 'tv5s'>(displayMode === 'tv' ? 'qr' : 'hold');
   const [holding, setHolding] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
+  const [qrError, setQrError] = useState<boolean>(false);
   const [customBaseUrl, setCustomBaseUrl] = useState<string>(() => getSavedQrBaseUrl());
   const [tvCountdown, setTvCountdown] = useState<'idle' | 'warning' | 'showing'>('idle');
   const [secondsLeft, setSecondsLeft] = useState(0);
@@ -62,18 +63,50 @@ export function SecretCardReveal({
 
   useEffect(() => {
     let active = true;
-    const url = defaultSyncTransport.buildSecretCardUrl(payload, customBaseUrl || undefined);
-    QRCode.toDataURL(url, {
+    setQrError(false);
+
+    let url = '';
+    try {
+      url = defaultSyncTransport.buildSecretCardUrl(payload, customBaseUrl || undefined);
+    } catch {
+      if (active) {
+        setQrDataUrl('');
+        setQrError(true);
+      }
+      return () => {
+        active = false;
+      };
+    }
+
+    const qrOpts = {
       width: 280,
       margin: 2,
       color: { dark: '#141118', light: '#FAF5EA' },
-    })
+    };
+
+    QRCode.toDataURL(url, qrOpts)
       .then((data) => {
-        if (active) setQrDataUrl(data);
+        if (active) {
+          setQrDataUrl(data);
+          setQrError(false);
+        }
       })
-      .catch(() => {
-        if (active) setQrDataUrl('');
-      });
+      .catch(() =>
+        QRCode.toString(url, { ...qrOpts, type: 'svg' })
+          .then((svg) => {
+            if (active) {
+              setQrDataUrl(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+              setQrError(false);
+            }
+          })
+          .catch(() => {
+            if (active) {
+              setQrDataUrl('');
+              setQrError(true);
+            }
+          })
+      );
+
     return () => {
       active = false;
     };
@@ -201,14 +234,29 @@ export function SecretCardReveal({
       {tab === 'qr' && (
         <div className="challenge-split" style={{ alignItems: 'center' }}>
           <div className="secret-qr-box">
-            {qrDataUrl && (
-              <img
-                src={qrDataUrl}
-                alt="Codi QR de la targeta secreta"
-                className="secret-qr-img"
-                width={250}
-                height={250}
-              />
+            {qrError ? (
+              <div className="stack-sm text-center" style={{ padding: 'var(--space-3)', maxInlineSize: '250px' }}>
+                <p style={{ color: 'var(--accent-danger)', fontWeight: 700, fontSize: '0.9rem' }}>
+                  {t.secretQrErrorFallback}
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-gold"
+                  onClick={() => setTab('tv5s')}
+                >
+                  {t.secretQrTryTvModeBtn}
+                </button>
+              </div>
+            ) : (
+              qrDataUrl && (
+                <img
+                  src={qrDataUrl}
+                  alt="Codi QR de la targeta secreta"
+                  className="secret-qr-img"
+                  width={250}
+                  height={250}
+                />
+              )
             )}
           </div>
           <div className="stack-md">

@@ -80,12 +80,12 @@ const CONTEXT_BULLETS: Record<ChallengeSubmode, { ca: string[]; es: string[] }> 
   },
   screendle: {
     ca: [
-      'Teniu 5 sobres confidencials (Any/Gènere → Sinopsi censurada → Pista icònica → Director → Protagonistes).',
+      'Teniu 5 sobres confidencials (Any/Gènere → Direcció → Protagonistes → Pista icònica → Sinopsi censurada).',
       'Com menys sobres obriu abans d’encertar el títol, més punts guanyeu (5 pts amb el 1r sobre, baixant fins a 1 pt amb els 5 oberts).',
       'Podeu escriure el títol en català, castellà o original, o clicar «Mode Sofà TV» per validar la resposta en veu alta.',
     ],
     es: [
-      'Tenéis 5 sobres confidenciales (Año/Género → Sinopsis censurada → Pista icónica → Director → Protagonistas).',
+      'Tenéis 5 sobres confidenciales (Año/Género → Dirección → Protagonistas → Pista icónica → Sinopsis censurada).',
       'Cuantos menos sobres abráis antes de acertar el título, más puntos ganáis (5 pts con el 1.er sobre, bajando hasta 1 pt con los 5 abiertos).',
       'Podéis escribir el título en español, catalán u original, o pulsar «Modo Sofá TV» para validar la respuesta en voz alta.',
     ],

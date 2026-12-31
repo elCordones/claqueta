@@ -48,6 +48,8 @@ export interface TranslationDict {
   navFullscreen: string;
   navMute: string;
   navUnmute: string;
+  navMusicOn: string;
+  navMusicOff: string;
   navThemeDark: string;
   navThemeLight: string;
   navMainAria: string;
@@ -109,6 +111,8 @@ export interface TranslationDict {
   secretCountdownWarning: string;
   secretQrLocalhostTip: string;
   secretQrBaseUrlLabel: string;
+  secretQrErrorFallback: string;
+  secretQrTryTvModeBtn: string;
   secretMobileHeader: string;
   secretMobileTabooLabel: string;
   secretMobileHintLabel: string;
@@ -178,6 +182,10 @@ export interface TranslationDict {
   settingsLangLabel: string;
   settingsThemeLabel: string;
   settingsDisplayLabel: string;
+  settingsMusicLabel: string;
+  settingsMusicOff: string;
+  settingsMusicLow: string;
+  settingsMusicMedium: string;
   settingsTmdbLabel: string;
   settingsTmdbHelp: string;
   settingsTmdbTestBtn: string;
@@ -220,6 +228,8 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     navFullscreen: 'Pantalla completa',
     navMute: 'Silenciar sons',
     navUnmute: 'Activar sons',
+    navMusicOn: 'Silenciar música de fons',
+    navMusicOff: 'Activar música de fons',
     navThemeDark: 'Sala Fosca',
     navThemeLight: 'Matinée Clar',
     navMainAria: 'Navegació principal',
@@ -351,7 +361,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       },
       screendle: {
         name: 'Expedient Secret (Screendle)',
-        instruction: 'Obre sobres de pistes pas a pas (Any, Sinopsi censurada, Pista, Director i Actors) per deduir el film.',
+        instruction: 'Obre sobres de pistes pas a pas (Any, Direcció, Actors, Pista i Sinopsi censurada) per deduir el film.',
       },
       actorle_link: {
         name: 'Connexió d’Estrelles (Actorle)',
@@ -376,6 +386,8 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     secretCountdownWarning: 'Aparteu la vista de la pantalla! Es mostrarà en...',
     secretQrLocalhostTip: 'Consell TV local: si estàs en localhost, posa la IP de la teva Wi-Fi (ex. http://192.168.1.50:5173) perquè el mòbil ho obri.',
     secretQrBaseUrlLabel: 'URL base per al QR (opcional)',
+    secretQrErrorFallback: 'No s’ha pogut generar el codi QR en aquest navegador de TV.',
+    secretQrTryTvModeBtn: '👀 Usar mode 5 segons a la TV',
     secretMobileHeader: 'Targeta Secreta · Claqueta',
     secretMobileTabooLabel: 'PARAULES PROHIBIDES (TABÚ)',
     secretMobileHintLabel: 'Pista d’ajuda per inspirar-te',
@@ -424,10 +436,10 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     challengeCastDirectorMatch: 'Mateix director!',
     envelopes: [
       '1. Fitxa Tècnica (Any, Gènere i Durada)',
-      '2. Sinopsi Censurada',
-      '3. Pista Icònica / Cita / BSO',
-      '4. Direcció',
-      '5. Protagonistes Principals',
+      '2. Direcció',
+      '3. Protagonistes Principals',
+      '4. Pista Icònica / Cita / BSO',
+      '5. Sinopsi Censurada',
     ],
     boardTitle: 'Tauler Físic «Passeig de la Fama»',
     boardSubtitle: 'Mou el teu peó sobre el tauler imprès i toca aquí la casella on hagis caigut:',
@@ -451,6 +463,10 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     settingsLangLabel: 'Idioma de la interfície i pistes',
     settingsThemeLabel: 'Ambientació visual',
     settingsDisplayLabel: 'Mida i mode de pantalla',
+    settingsMusicLabel: 'Música de fons (Sala de cinema)',
+    settingsMusicOff: '🔇 Apagada',
+    settingsMusicLow: '🎵 Suau',
+    settingsMusicMedium: '🎶 Normal',
     settingsTmdbLabel: 'Token TMDB API (Opcional — Fotogrames i Pòsters HD reals)',
     settingsTmdbHelp: 'Pots obtenir un Read Access Token gratuït a themoviedb.org/settings/api. Es desa només al teu navegador.',
     settingsTmdbTestBtn: 'Provar connexió',
@@ -491,6 +507,8 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     navFullscreen: 'Pantalla completa',
     navMute: 'Silenciar sonidos',
     navUnmute: 'Activar sonidos',
+    navMusicOn: 'Silenciar música de fondo',
+    navMusicOff: 'Activar música de fondo',
     navThemeDark: 'Sala Oscura',
     navThemeLight: 'Matinée Claro',
     navMainAria: 'Navegación principal',
@@ -622,7 +640,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       },
       screendle: {
         name: 'Expediente Secreto (Screendle)',
-        instruction: 'Abre sobres de pistas paso a paso (Año, Sinopsis censurada, Pista, Director y Actores) para deducirlo.',
+        instruction: 'Abre sobres de pistas paso a paso (Año, Dirección, Actores, Pista y Sinopsis censurada) para deducirlo.',
       },
       actorle_link: {
         name: 'Conexión de Estrellas (Actorle)',
@@ -647,6 +665,8 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     secretCountdownWarning: '¡Apartad la vista de la pantalla! Se mostrará en...',
     secretQrLocalhostTip: 'Consejo TV local: si estás en localhost, escribe tu IP Wi-Fi (ej. http://192.168.1.50:5173) para abrirlo desde el móvil.',
     secretQrBaseUrlLabel: 'URL base para el QR (opcional)',
+    secretQrErrorFallback: 'No se pudo generar el código QR en este navegador de TV.',
+    secretQrTryTvModeBtn: '👀 Usar modo 5 segundos en TV',
     secretMobileHeader: 'Tarjeta Secreta · Claqueta',
     secretMobileTabooLabel: 'PALABRAS PROHIBIDAS (TABÚ)',
     secretMobileHintLabel: 'Pista de ayuda para inspirarte',
@@ -695,10 +715,10 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     challengeCastDirectorMatch: '¡Mismo director!',
     envelopes: [
       '1. Ficha Técnica (Año, Género y Duración)',
-      '2. Sinopsis Censurada',
-      '3. Pista Icónica / Cita / BSO',
-      '4. Dirección',
-      '5. Protagonistas Principales',
+      '2. Dirección',
+      '3. Protagonistas Principales',
+      '4. Pista Icónica / Cita / BSO',
+      '5. Sinopsis Censurada',
     ],
     boardTitle: 'Tablero Físico «Paseo de la Fama»',
     boardSubtitle: 'Mueve tu peón sobre el tablero impreso y pulsa aquí la casilla donde hayas caído:',
@@ -722,6 +742,10 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     settingsLangLabel: 'Idioma de la interfaz y pistas',
     settingsThemeLabel: 'Ambientación visual',
     settingsDisplayLabel: 'Tamaño y modo de pantalla',
+    settingsMusicLabel: 'Música de fondo (Sala de cine)',
+    settingsMusicOff: '🔇 Apagada',
+    settingsMusicLow: '🎵 Suave',
+    settingsMusicMedium: '🎶 Normal',
     settingsTmdbLabel: 'Token TMDB API (Opcional — Fotogramas y Pósters HD reales)',
     settingsTmdbHelp: 'Consigue un Read Access Token gratuito en themoviedb.org/settings/api. Se guarda solo en tu navegador.',
     settingsTmdbTestBtn: 'Probar conexión',

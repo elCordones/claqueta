@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, KeyRound, Trash2, X } from 'lucide-react';
 import { DisplayMode, Language, ThemeMode } from '../types/game';
 import { TRANSLATIONS } from '../i18n/translations';
+import { AmbientVolumeLevel } from '../utils/ambientMusic';
 import { getSavedTmdbToken, saveTmdbToken, testTmdbConnection } from '../services/tmdbService';
 import { clearSeenMoviesHistory } from '../hooks/useGameEngine';
 
@@ -10,9 +11,13 @@ interface SettingsModalProps {
   lang: Language;
   theme: ThemeMode;
   displayMode: DisplayMode;
+  musicEnabled: boolean;
+  musicVolume: AmbientVolumeLevel;
   onChangeLang: (lang: Language) => void;
   onChangeTheme: (theme: ThemeMode) => void;
   onChangeDisplayMode: (mode: DisplayMode) => void;
+  onChangeMusicEnabled: (enabled: boolean) => void;
+  onChangeMusicVolume: (volume: AmbientVolumeLevel) => void;
   onClose: () => void;
 }
 
@@ -21,9 +26,13 @@ export function SettingsModal({
   lang,
   theme,
   displayMode,
+  musicEnabled,
+  musicVolume,
   onChangeLang,
   onChangeTheme,
   onChangeDisplayMode,
+  onChangeMusicEnabled,
+  onChangeMusicVolume,
   onClose,
 }: SettingsModalProps) {
   const t = TRANSLATIONS[lang];
@@ -115,6 +124,45 @@ export function SettingsModal({
                 onChange={() => onChangeDisplayMode('tv')}
               />
               📺 {t.displayTv}
+            </label>
+          </div>
+        </div>
+
+        <div className="stack-sm">
+          <strong>{t.settingsMusicLabel}</strong>
+          <div className="pill-group">
+            <label className="toggle-pill">
+              <input
+                type="radio"
+                name="set-music"
+                checked={!musicEnabled}
+                onChange={() => onChangeMusicEnabled(false)}
+              />
+              {t.settingsMusicOff}
+            </label>
+            <label className="toggle-pill">
+              <input
+                type="radio"
+                name="set-music"
+                checked={musicEnabled && musicVolume === 'low'}
+                onChange={() => {
+                  onChangeMusicEnabled(true);
+                  onChangeMusicVolume('low');
+                }}
+              />
+              {t.settingsMusicLow}
+            </label>
+            <label className="toggle-pill">
+              <input
+                type="radio"
+                name="set-music"
+                checked={musicEnabled && musicVolume === 'medium'}
+                onChange={() => {
+                  onChangeMusicEnabled(true);
+                  onChangeMusicVolume('medium');
+                }}
+              />
+              {t.settingsMusicMedium}
             </label>
           </div>
         </div>

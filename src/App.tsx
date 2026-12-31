@@ -5,6 +5,7 @@ import {
   Minimize2,
   Monitor,
   Moon,
+  Music,
   Printer,
   Settings,
   Shuffle,
@@ -19,6 +20,7 @@ import { TRANSLATIONS } from './i18n/translations';
 import { extractSecretFromHash } from './utils/secretQrCodec';
 import { saveTmdbToken } from './services/tmdbService';
 import { sfx } from './utils/soundEffects';
+import { ambientMusic, AmbientVolumeLevel } from './utils/ambientMusic';
 import { useWakeLock } from './hooks/useWakeLock';
 import { useViewTransition } from './hooks/useViewTransition';
 import { useGameEngine } from './hooks/useGameEngine';
@@ -35,13 +37,9 @@ import { DossierScreendleChallenge } from './components/challenges/DossierScreen
 import { CastActorleChallenge } from './components/challenges/CastActorleChallenge';
 import { ReboundPanel } from './components/challenges/ReboundPanel';
 import { TurnResolutionModal } from './components/TurnResolutionModal';
+import { SecretCardReveal } from './components/SecretCardReveal';
+import { SecretMobileCardView } from './components/SecretMobileCardView';
 
-const SecretCardReveal = lazy(() =>
-  import('./components/SecretCardReveal').then((m) => ({ default: m.SecretCardReveal }))
-);
-const SecretMobileCardView = lazy(() =>
-  import('./components/SecretMobileCardView').then((m) => ({ default: m.SecretMobileCardView }))
-);
 const GalaVictoryScreen = lazy(() =>
   import('./components/GalaVictoryScreen').then((m) => ({ default: m.GalaVictoryScreen }))
 );
@@ -94,6 +92,8 @@ export default function App() {
   });
 
   const [muted, setMuted] = useState<boolean>(() => sfx.isMuted());
+  const [musicEnabled, setMusicEnabled] = useState<boolean>(() => ambientMusic.isEnabled());
+  const [musicVolume, setMusicVolume] = useState<AmbientVolumeLevel>(() => ambientMusic.getVolumeLevel());
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -176,13 +176,39 @@ export default function App() {
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
+  // Sync global mute & quote_hum ducking with ambient music
+  useEffect(() => {
+    ambientMusic.setMuted(muted);
+  }, [muted]);
+
+  useEffect(() => {
+    const isHumming = Boolean(
+      engine.match &&
+        engine.match.phase === 'playing' &&
+        engine.match.activeTurn?.submode === 'quote_hum'
+    );
+    ambientMusic.setDucked(isHumming);
+  }, [engine.match?.phase, engine.match?.activeTurn?.submode]);
+
+  // Unlock Web Audio ambient music on first user gesture (skip on standalone mobile QR card)
+  useEffect(() => {
+    if (mobileSecret || !musicEnabled || muted) return;
+    const onFirstGesture = () => {
+      ambientMusic.unlock();
+      window.removeEventListener('pointerdown', onFirstGesture);
+      window.removeEventListener('keydown', onFirstGesture);
+    };
+    window.addEventListener('pointerdown', onFirstGesture, { passive: true });
+    window.addEventListener('keydown', onFirstGesture, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', onFirstGesture);
+      window.removeEventListener('keydown', onFirstGesture);
+    };
+  }, [mobileSecret, musicEnabled, muted]);
+
   // Standalone Mobile Secret Card Route (scanned from TV QR)
   if (mobileSecret) {
-    return (
-      <Suspense fallback={null}>
-        <SecretMobileCardView payload={mobileSecret} />
-      </Suspense>
-    );
+    return <SecretMobileCardView payload={mobileSecret} />;
   }
 
   const t = TRANSLATIONS[lang];
@@ -202,6 +228,29 @@ export default function App() {
     const next = !muted;
     setMuted(next);
     sfx.setMuted(next);
+    ambientMusic.setMuted(next);
+  };
+
+  const toggleMusic = () => {
+    const next = !musicEnabled;
+    setMusicEnabled(next);
+    ambientMusic.setEnabled(next);
+    if (next && !muted) {
+      ambientMusic.unlock();
+    }
+  };
+
+  const handleChangeMusicEnabled = (enabled: boolean) => {
+    setMusicEnabled(enabled);
+    ambientMusic.setEnabled(enabled);
+    if (enabled && !muted) {
+      ambientMusic.unlock();
+    }
+  };
+
+  const handleChangeMusicVolume = (volume: AmbientVolumeLevel) => {
+    setMusicVolume(volume);
+    ambientMusic.setVolumeLevel(volume);
   };
 
   return (
@@ -284,6 +333,17 @@ export default function App() {
 
             <button
               type="button"
+              className={`btn btn-icon ${musicEnabled && !muted ? 'btn-gold' : 'btn-ghost'}`}
+              aria-label={musicEnabled && !muted ? t.navMusicOn : t.navMusicOff}
+              aria-pressed={musicEnabled && !muted}
+              title={musicEnabled && !muted ? t.navMusicOn : t.navMusicOff}
+              onClick={toggleMusic}
+            >
+              <Music size={18} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
               className="btn btn-icon"
               aria-label={theme === 'dark' ? t.navThemeLight : t.navThemeDark}
               title={theme === 'dark' ? t.navThemeLight : t.navThemeDark}
@@ -360,17 +420,15 @@ export default function App() {
             )}
 
             {match.phase === 'secret_reveal' && activeTurn && activeTeam && (
-              <Suspense fallback={null}>
-                <SecretCardReveal
-                  turn={activeTurn}
-                  team={activeTeam}
-                  lang={lang}
-                  displayMode={displayMode}
-                  turnSeconds={match.config.turnSeconds}
-                  onSwapReel={engine.swapMovieReel}
-                  onStartPlaying={() => runTransition(() => engine.startPlayingAfterSecret())}
-                />
-              </Suspense>
+              <SecretCardReveal
+                turn={activeTurn}
+                team={activeTeam}
+                lang={lang}
+                displayMode={displayMode}
+                turnSeconds={match.config.turnSeconds}
+                onSwapReel={engine.swapMovieReel}
+                onStartPlaying={() => runTransition(() => engine.startPlayingAfterSecret())}
+              />
             )}
 
             {match.phase === 'playing' && activeTurn && activeTeam && (
@@ -496,9 +554,13 @@ export default function App() {
             lang={lang}
             theme={theme}
             displayMode={displayMode}
+            musicEnabled={musicEnabled}
+            musicVolume={musicVolume}
             onChangeLang={setLang}
             onChangeTheme={setTheme}
             onChangeDisplayMode={setDisplayMode}
+            onChangeMusicEnabled={handleChangeMusicEnabled}
+            onChangeMusicVolume={handleChangeMusicVolume}
             onClose={() => setSettingsOpen(false)}
           />
         )}
