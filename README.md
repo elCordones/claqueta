@@ -85,6 +85,8 @@ Obre directament l'aplicació publicada a GitHub Pages — sense instal·lar res
 
 👉 **[https://elcordones.github.io/claqueta/](https://elcordones.github.io/claqueta/)**
 
+> 💡 **Consell per a Android TV / Google TV**: per moure el selector directament amb les fletxes del comandament (`▲▼◄►` + `OK`), recomanem obrir Claqueta amb **TV Bro** en mode de navegació directa. Altres navegadors com *BrowseHere* intercepten les fletxes per moure un cursor virtual i no les envien a l'aplicació.
+
 ### Opció 2 · Activar fotogrames HD i pòsters sense text (TMDB gratuït, opcional)
 L'aplicació funciona sense clau externa (amb fitxes completes i pòsters Art-Déco *offline*). Si vols carregar fotogrames reals en alta definició i pòsters sense títol des de [The Movie Database (TMDB)](https://www.themoviedb.org/settings/api):
 
